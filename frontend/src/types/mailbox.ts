@@ -2,14 +2,20 @@ export type Mailbox = {
   id: number;
   address: string;
   localPart: string;
-  expiresAt: string | null;
-  publicVisibleFrom: string;
   createdAt: string;
   updatedAt?: string;
   domain: {
     id: number;
     name: string;
   };
+};
+
+export type InboxSession = {
+  id: number;
+  mailboxId: number;
+  startedAt: string;
+  expiresAt: string;
+  mailbox: Pick<Mailbox, "address" | "localPart" | "domain">;
 };
 
 export type CreateMailboxInput = {
@@ -36,6 +42,7 @@ export type MailboxListItem = Mailbox & {
   updatedAt: string;
   _count: {
     messages: number;
+    sessions: number;
   };
 };
 

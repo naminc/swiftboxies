@@ -19,7 +19,7 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { formatDate } from "@/lib/date";
 
 export function AdminDomainsPage() {
-  usePageTitle("Admin Domains - Swift Inbox");
+  usePageTitle("Admin Domains - SwiftBoxies");
 
   const {
     domains,

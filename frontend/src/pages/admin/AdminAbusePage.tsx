@@ -24,7 +24,7 @@ import { formatDateTime } from "@/lib/date";
 const PAGE_LIMIT = 10;
 
 export function AdminAbusePage() {
-  usePageTitle("Admin Abuse Reports - Swift Inbox");
+  usePageTitle("Admin Abuse Reports - SwiftBoxies");
 
   const table = useAdminTableState({ limit: PAGE_LIMIT });
   const {

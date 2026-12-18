@@ -42,11 +42,12 @@ export const updateSettingsSchema = z
       .min(1)
       .max(365)
       .optional(),
-    inactiveMailboxRetentionDays: z.coerce
+    automaticCleanupEnabled: z.boolean().optional(),
+    cleanupIntervalSeconds: z.coerce
       .number()
       .int()
-      .min(1)
-      .max(365)
+      .min(30)
+      .max(86_400)
       .optional(),
     allowPublicMailboxCreation: z.boolean().optional(),
     maintenanceMode: z.boolean().optional(),

@@ -13,7 +13,8 @@ export type AppSettings = {
   randomLocalPartMinLength: number;
   randomLocalPartMaxLength: number;
   adminMessageRetentionDays: number;
-  inactiveMailboxRetentionDays: number;
+  automaticCleanupEnabled: boolean;
+  cleanupIntervalSeconds: number;
   allowPublicMailboxCreation: boolean;
   maintenanceMode: boolean;
   maintenanceMessage: string;

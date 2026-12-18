@@ -34,7 +34,7 @@ export function useAdminOperations() {
     mutationFn: runCleanup,
     onSuccess: (result) => {
       setSuccess(
-        `Deleted ${result.deletedMessages} old messages and ${result.deletedMailboxes} inactive mailboxes at ${formatDateTime(result.ranAt)}.`,
+        `Deleted ${result.deletedMessages} old messages and ${result.deletedSessions} expired sessions at ${formatDateTime(result.ranAt)}.`,
       );
       void queryClient.invalidateQueries({ queryKey: queryKeys.cleanupStats });
       void queryClient.invalidateQueries({ queryKey: queryKeys.adminMailboxesRoot });
@@ -70,7 +70,7 @@ export function useAdminOperations() {
 
   const handleRunCleanup = async () => {
     const confirmed = window.confirm(
-      "Delete messages past admin retention and inactive empty mailboxes now?",
+      "Delete expired sessions and messages past admin retention? Receiving addresses will be kept.",
     );
 
     if (!confirmed) return;

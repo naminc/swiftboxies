@@ -207,7 +207,8 @@ async function parseInboundContent(
 }
 
 export async function receiveCloudflareEmail(
-  input: CloudflareInboundEmailInput
+  input: CloudflareInboundEmailInput,
+  receivedAt = new Date()
 ): Promise<InboundResult> {
   const settings = await assertMaintenanceModeDisabled();
   const to = normalizeEmail(input.to, "to");
@@ -216,9 +217,7 @@ export async function receiveCloudflareEmail(
   const mailbox = await prisma.mailbox.findUnique({
     where: { address: to },
     select: {
-      id: true,
-      address: true,
-      expiresAt: true
+      id: true
     }
   });
 
@@ -241,13 +240,10 @@ export async function receiveCloudflareEmail(
     `;
     if (locked.length === 0) return null;
 
-    const currentMailbox = await tx.mailbox.findUniqueOrThrow({
-      where: { id: mailbox.id },
-      select: { address: true, expiresAt: true, publicVisibleFrom: true }
-    });
     const message = await tx.message.create({
       data: {
         mailboxId: mailbox.id,
+        receivedAt,
         fromAddress: parsedContent.fromAddress,
         fromName: parsedContent.fromName,
         subject: parsedContent.subject,
@@ -280,26 +276,18 @@ export async function receiveCloudflareEmail(
 
     await tx.mailbox.update({
       where: { id: mailbox.id },
-      data: { updatedAt: message.receivedAt }
+      data: { updatedAt: new Date() }
     });
 
-    return { message, deletedOldMessages, currentMailbox };
+    return { message, deletedOldMessages };
   });
 
   if (!result) return { accepted: false, reason: "mailbox_not_found" };
-  const { message, deletedOldMessages, currentMailbox } = result;
-
-  if (
-    (!currentMailbox.expiresAt ||
-      currentMailbox.expiresAt > message.receivedAt) &&
-    message.receivedAt >= currentMailbox.publicVisibleFrom
-  ) {
-    publishMailboxEvent(message.mailboxId, {
-      type: "message",
-      messageId: message.id,
-      receivedAt: message.receivedAt.toISOString()
-    });
-  }
+  const { message, deletedOldMessages } = result;
+  publishMailboxEvent(message.mailboxId, {
+    type: "message",
+    receivedAt: message.receivedAt.toISOString()
+  });
 
   if (deletedOldMessages > 0) {
     logger.info(

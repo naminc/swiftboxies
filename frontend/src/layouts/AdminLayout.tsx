@@ -40,7 +40,7 @@ export function AdminLayout() {
               <Shield className="h-4 w-4" />
             </span>
             <div>
-              <div className="text-sm font-semibold leading-none">Swift Inbox Admin</div>
+              <div className="text-sm font-semibold leading-none">SwiftBoxies Admin</div>
               <div className="mt-1 text-xs text-muted-foreground">Operations console</div>
             </div>
           </Link>

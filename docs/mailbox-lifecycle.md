@@ -1,48 +1,53 @@
-# Mailbox lifecycle and deployment
+# SwiftBoxies mailbox lifecycle
 
-## Access model
+## Receiving addresses and inbox sessions
 
-New mailboxes receive a 256-bit capability token once on creation. The browser
-stores `{ address, token }` in localStorage; the database stores only its SHA-256
-hash. Public mailbox, message, renew, delete, and event endpoints require the
-token in `X-Mailbox-Token`. Never put the token in a URL or log.
+One address can have multiple independent sessions. Get Email reuses the
+browser's valid session for that address or opens a new one. Before it runs,
+an address restored from a pre-session release is only a form suggestion;
+the old credential does not authorize reads. The browser stores fresh session
+credentials, never email content. Public reads use the `X-Inbox-Token` header.
 
-Legacy mailboxes have no token. They keep receiving inbound mail and remain
-visible to admins, but cannot be claimed publicly by entering their address.
-Existing browser entries containing only an address are replaced with a new
-mailbox after a notice. Do not auto-issue tokens for legacy addresses. If an
-existing owner must retain access, an admin needs a separate verified ownership
-process; this release does not provide one.
+A session shows mail received strictly after it opens and before it expires.
+The backend records reception before request-body parsing, independently of
+sender headers. If two sessions overlap, both can see newly received mail.
+Do not use disposable addresses for sensitive accounts. Renew extends an
+active session without resetting its start; reopening an expired one creates
+a new window. Delete closes only the active browser session.
 
-## Message visibility and retention
+## Inbound and cleanup
 
-Expiry ends only the public viewing session. Inbound mail for a mailbox record
-is stored even while its session is expired. Renewing an expired session moves
-`publicVisibleFrom` to the server's current time, so earlier mail remains
-admin-only. Renewing an active session does not move that marker. Get Email on
-the active address fetches it without extending expiry; Get Email on an expired
-owned address opens a new session.
+Known addresses still receive mail when there are no sessions. Unknown
+addresses are ignored. Admins can view archived mail independent of public
+sessions. The per-address count quota can prune mail before the configured
+retention period.
 
-Admin messages are deleted after `adminMessageRetentionDays` (default 30), in
-batches. `maxMailboxMessages` (default 100) is a per-mailbox count cap and may
-remove older messages sooner. Expired, empty mailbox records are deleted after
-`inactiveMailboxRetentionDays` (default 90) without activity. The previous
-`expiredMailboxRetentionDays` setting is no longer used; existing database rows
-with that key can remain without affecting cleanup.
+Automatic cleanup uses the enable switch and interval in Admin Settings.
+`CLEANUP_INTERVAL_SECONDS` is the initial default; workers check the stored
+schedule every 15 seconds. Operations can run the same cleanup manually
+even while automatic cleanup is disabled. Each run deletes up to 5,000 expired
+sessions and 5,000 retained messages past the configured age in batches.
+Backlogs may take multiple runs. Cleanup never deletes receiving addresses.
+Permanent deletion is a separate admin action and stops delivery until the
+address is recreated. Session expiry is enforced even if cleanup is disabled.
 
-Deleting an address from Home or Admin immediately cascades to its messages.
-The Cloudflare Worker does not need changing for this release.
+## Rollout
 
-## Production rollout
+1. Back up the database. Apply `20261218000000_add_inbox_sessions` using
+   `npm run db:migrate` from `backend/` before starting the new backend.
+2. Deploy the backend and frontend together during a short maintenance window.
+   Ensure no old backend process remains: old code can still expose mail by
+   address and purge inactive addresses. Invalidate stale frontend HTML/assets
+   as appropriate. The Cloudflare Worker contract is unchanged.
+3. The migration creates no sessions and does not move or delete existing mail.
+   Address-level expiry columns and the legacy `MailboxAccess` table are kept
+   but are not used for public access. The former inactive-address retention
+   setting is ignored. Reopen an address to start a fresh session.
+4. Verify with two separate browser profiles using a test address. Send one
+   non-sensitive message before opening the second session, and another after
+   both are open. Confirm that Delete closes only one session and that admin
+   still sees archived mail.
 
-1. Back up the database and verify restore before rollout.
-2. Apply the `20261205000000_mailbox_capability` migration with `npm run db:migrate` from `backend/`.
-3. Deploy backend, then frontend in the same short release window. Old frontend
-   builds cannot use the new token-protected API; avoid leaving stale frontend
-   assets cached during rollout.
-4. No Worker deploy is needed.
-
-Do not run local migration, cleanup, or a local backend against the production
-database. Verify an existing mailbox still receives inbound, that only an
-authenticated owner can open a new session, and that admin can see mail received
-while a session was expired before running manual cleanup.
+Keep backend host clocks synchronized. In a multi-process deployment, live
+events are local to each process; periodic inbox polling still discovers mail
+when the browser and inbound webhook are connected to different processes.

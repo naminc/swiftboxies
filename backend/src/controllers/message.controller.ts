@@ -1,15 +1,14 @@
 import { Request, Response } from "express";
 import {
-  deleteMessage,
+  deleteMessageForAdmin,
   getMessageById,
-  updateMessageReadState
+  updateMessageReadStateForAdmin
 } from "../services/message.service";
 import { STATUS_CODES } from "../constants/status-codes";
 import { ApiError } from "../utils/api-error";
 import { ApiResponse } from "../utils/api-response";
 import { AsyncHandler } from "../utils/async-handler";
 import { getPositiveIntParam } from "../utils/params";
-import { assertMailboxAccess } from "../services/mailbox-access.service";
 import {
   mailboxAddressQuerySchema,
   updateReadSchema
@@ -31,16 +30,13 @@ function getMailboxAddressQuery(req: Request) {
   return result.data.mailboxAddress;
 }
 
-async function authorizeMessageMailbox(req: Request) {
-  const address = getMailboxAddressQuery(req);
-  await assertMailboxAccess(address, req.get("X-Mailbox-Token"));
-  return address;
-}
-
 export const getMessage = AsyncHandler(async (req: Request, res: Response) => {
   const address = getMailboxAddressQuery(req);
-  await assertMailboxAccess(address, req.get("X-Mailbox-Token"));
-  const message = await getMessageById(getIdParam(req), address);
+  const message = await getMessageById(
+    getIdParam(req),
+    address,
+    req.get("X-Inbox-Token")
+  );
 
   return ApiResponse.ok(res, "Message fetched", message);
 });
@@ -56,9 +52,8 @@ export const patchMessageRead = AsyncHandler(
       );
     }
 
-    const message = await updateMessageReadState(
+    const message = await updateMessageReadStateForAdmin(
       getIdParam(req),
-      await authorizeMessageMailbox(req),
       result.data.isRead ?? true
     );
 
@@ -68,7 +63,7 @@ export const patchMessageRead = AsyncHandler(
 
 export const removeMessage = AsyncHandler(
   async (req: Request, res: Response) => {
-    await deleteMessage(getIdParam(req), await authorizeMessageMailbox(req));
+    await deleteMessageForAdmin(getIdParam(req));
 
     return ApiResponse.Success(res, "Message deleted", null, STATUS_CODES.OK);
   }

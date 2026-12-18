@@ -1,6 +1,6 @@
 import prisma from "../configs/prisma";
-import { assertMailboxReadable } from "./mailbox.service";
-import { assertMaintenanceModeDisabled } from "./settings.service";
+import { requireInboxSession } from "./inbox-session.service";
+import { sessionMessageWindow } from "../utils/mailbox-session";
 import { ApiError } from "../utils/api-error";
 
 const messageDetailSelect = {
@@ -16,8 +16,6 @@ const messageDetailSelect = {
     select: {
       id: true,
       address: true,
-      expiresAt: true,
-      publicVisibleFrom: true,
       domain: {
         select: {
           id: true,
@@ -28,12 +26,19 @@ const messageDetailSelect = {
   }
 } as const;
 
-export async function getMessageById(id: number, mailboxAddress: string) {
+export async function getMessageById(
+  id: number,
+  mailboxAddress: string,
+  token: string | undefined
+) {
+  const session = await requireInboxSession(mailboxAddress, token);
   const message = await prisma.message.findFirst({
     where: {
       id,
+      mailboxId: session.mailboxId,
+      receivedAt: sessionMessageWindow(session),
       mailbox: {
-        address: mailboxAddress
+        sessions: { some: { id: session.id, expiresAt: { gt: new Date() } } }
       }
     },
     select: messageDetailSelect
@@ -43,23 +48,18 @@ export async function getMessageById(id: number, mailboxAddress: string) {
     throw ApiError.notFound("Message not found");
   }
 
-  assertMailboxReadable(message.mailbox);
-
-  if (message.receivedAt < message.mailbox.publicVisibleFrom) {
-    throw ApiError.notFound("Message not found");
-  }
-
   return message;
 }
 
-export async function updateMessageReadState(
+export async function updateMessageReadStateForAdmin(
   id: number,
-  mailboxAddress: string,
   isRead = true
 ) {
-  await assertMaintenanceModeDisabled();
-  await getMessageById(id, mailboxAddress);
-
+  const existing = await prisma.message.findUnique({
+    where: { id },
+    select: { id: true }
+  });
+  if (!existing) throw ApiError.notFound("Message not found");
   return prisma.message.update({
     where: { id },
     data: { isRead },
@@ -67,10 +67,12 @@ export async function updateMessageReadState(
   });
 }
 
-export async function deleteMessage(id: number, mailboxAddress: string) {
-  await assertMaintenanceModeDisabled();
-  await getMessageById(id, mailboxAddress);
-
+export async function deleteMessageForAdmin(id: number) {
+  const existing = await prisma.message.findUnique({
+    where: { id },
+    select: { id: true }
+  });
+  if (!existing) throw ApiError.notFound("Message not found");
   await prisma.message.delete({
     where: { id }
   });

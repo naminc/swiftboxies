@@ -32,10 +32,24 @@ model Mailbox {
   domain   Domain    @relation(fields: [domainId], references: [id], onDelete: Cascade)
   messages Message[]
   access   MailboxAccess?
+  sessions InboxSession[]
 
   @@index([domainId])
   @@index([expiresAt])
   @@index([publicVisibleFrom])
+}
+
+model InboxSession {
+  id        Int      @id @default(autoincrement())
+  mailboxId Int
+  tokenHash String   @unique @db.Char(64)
+  startedAt DateTime
+  expiresAt DateTime
+
+  mailbox Mailbox @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
+
+  @@index([mailboxId, expiresAt])
+  @@index([expiresAt, id])
 }
 
 model MailboxAccess {

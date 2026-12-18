@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import env from "../configs/env";
 import prisma from "../configs/prisma";
 import { ApiError } from "../utils/api-error";
 
@@ -17,7 +18,8 @@ export type AppSettings = {
   randomLocalPartMinLength: number;
   randomLocalPartMaxLength: number;
   adminMessageRetentionDays: number;
-  inactiveMailboxRetentionDays: number;
+  automaticCleanupEnabled: boolean;
+  cleanupIntervalSeconds: number;
   allowPublicMailboxCreation: boolean;
   maintenanceMode: boolean;
   maintenanceMessage: string;
@@ -25,14 +27,14 @@ export type AppSettings = {
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  siteName: "Swift Inbox",
-  siteTitle: "Swift Inbox - Free Temporary Email",
+  siteName: "SwiftBoxies",
+  siteTitle: "SwiftBoxies - Free Temporary Email",
   heroHeading: "Free Temporary Email",
-  heroSubheading: "Free, fast, private temporary email address.",
+  heroSubheading: "Free, fast, shared temporary email address.",
   metaKeywords:
-    "temporary email,temp mail,disposable email,free email,privacy inbox",
+    "temporary email,temp mail,disposable email,free email,shared inbox",
   metaDescription:
-    "Swift Inbox provides fast, private temporary email addresses for signups, verification codes, and short-lived inboxes.",
+    "SwiftBoxies provides fast, shared temporary email addresses and short-lived inbox sessions.",
   metaAuthor: "NAMINC",
   developerUrl: "https://naminc.dev",
   supportEmail: "support@example.com",
@@ -41,11 +43,15 @@ export const DEFAULT_SETTINGS: AppSettings = {
   randomLocalPartMinLength: 6,
   randomLocalPartMaxLength: 10,
   adminMessageRetentionDays: 30,
-  inactiveMailboxRetentionDays: 90,
+  automaticCleanupEnabled: true,
+  cleanupIntervalSeconds: Math.max(
+    30,
+    Math.min(86_400, env.CLEANUP_INTERVAL_SECONDS)
+  ),
   allowPublicMailboxCreation: true,
   maintenanceMode: false,
   maintenanceMessage:
-    "Swift Inbox is under maintenance. Existing inboxes can be viewed, but new addresses and mailbox changes are paused.",
+    "SwiftBoxies is under maintenance. Existing inboxes can be viewed, but new addresses and mailbox changes are paused.",
   reservedLocalParts: [
     "admin",
     "administrator",
@@ -177,15 +183,6 @@ export async function updateSettings(input: Partial<AppSettings>) {
   ) {
     throw ApiError.badRequest(
       "Random local part min length must be less than or equal to max length"
-    );
-  }
-
-  if (
-    nextSettings.inactiveMailboxRetentionDays <
-    nextSettings.adminMessageRetentionDays
-  ) {
-    throw ApiError.badRequest(
-      "Inactive mailbox retention must be at least admin message retention"
     );
   }
 

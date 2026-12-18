@@ -17,7 +17,7 @@ export function MailboxSection({ settings, setSettings }: SettingsSectionProps) 
 
       <div className="grid gap-3 md:grid-cols-2">
         <div className="grid gap-2">
-          <Label htmlFor="mailbox-expiry">Default mailbox expiry minutes</Label>
+          <Label htmlFor="mailbox-expiry">Default inbox session minutes</Label>
           <Input
             id="mailbox-expiry"
             type="number"
@@ -116,25 +116,33 @@ export function MailboxSection({ settings, setSettings }: SettingsSectionProps) 
           </p>
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="inactive-mailbox-days">Inactive mailbox retention days</Label>
+          <Label htmlFor="cleanup-interval">Cleanup interval (seconds)</Label>
           <Input
-            id="inactive-mailbox-days"
+            id="cleanup-interval"
             type="number"
-            min={settings.adminMessageRetentionDays}
-            max={365}
-            value={settings.inactiveMailboxRetentionDays}
+            min={30}
+            max={86_400}
+            value={settings.cleanupIntervalSeconds}
             className="h-8 text-sm"
             onChange={(event) =>
               setSettings((prev) => ({
                 ...prev,
-                inactiveMailboxRetentionDays: Number(event.target.value),
+                cleanupIntervalSeconds: Number(event.target.value),
               }))
             }
           />
-          <p className="text-xs text-muted-foreground">
-            Expired addresses with no messages are removed after this much inactivity.
-          </p>
         </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-4 rounded-md border border-border px-3 py-2.5">
+        <Label htmlFor="automatic-cleanup">Automatic cleanup</Label>
+        <Switch
+          id="automatic-cleanup"
+          checked={settings.automaticCleanupEnabled}
+          onCheckedChange={(checked) =>
+            setSettings((prev) => ({ ...prev, automaticCleanupEnabled: checked }))
+          }
+        />
       </div>
 
       <div className="grid gap-2">

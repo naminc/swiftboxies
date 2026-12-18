@@ -16,7 +16,8 @@ interface Props {
   onRandom: () => void;
   onRefresh: () => void;
   onRenew?: () => void;
-  onDelete: () => void;
+  isDeleteDisabled?: boolean;
+  onDelete?: () => void;
 }
 
 export function Toolbar({
@@ -31,6 +32,7 @@ export function Toolbar({
   onRefresh,
   onRenew,
   onDelete,
+  isDeleteDisabled,
 }: Props) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const isRefreshDisabled = disabled || isRefreshing || isExpired;
@@ -58,9 +60,9 @@ export function Toolbar({
   return (
     <div className="flex flex-col gap-3 rounded-md border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        <div className="text-[11px] text-muted-foreground">Your address</div>
+        <div className="text-[11px] text-muted-foreground">Inbox address</div>
         <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="min-w-0 truncate font-mono text-sm">{email}</span>
+          <span className="min-w-0 truncate font-mono text-sm">{email || "No active address"}</span>
           {expiryLabel && (
             <span
               className={`inline-flex min-w-[92px] max-w-full shrink-0 items-center justify-center gap-1 rounded-full border px-2 py-0.5 text-[11px] sm:min-w-[104px] ${expiryClass}`}
@@ -70,9 +72,14 @@ export function Toolbar({
             </span>
           )}
         </div>
+        {email && (
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            People using this address at the same time can see new mail. Avoid sensitive accounts.
+          </p>
+        )}
       </div>
       <div className="grid w-full min-w-0 grid-cols-2 gap-1 sm:w-auto sm:flex sm:flex-wrap sm:gap-1.5">
-        <button type="button" onClick={handleCopy} className={btn}>
+        <button type="button" onClick={handleCopy} disabled={!email} className={btn}>
           {copyState === "copied" ? (
             <Check className="h-3.5 w-3.5" />
           ) : (
@@ -103,9 +110,9 @@ export function Toolbar({
         <button
           type="button"
           onClick={onDelete}
-          disabled={disabled}
-          title="Delete address and messages"
-          aria-label="Delete address and messages"
+          disabled={isDeleteDisabled || !onDelete}
+          title="Delete this inbox session"
+          aria-label="Delete this inbox session"
           className="inline-flex min-w-0 items-center justify-center gap-1 rounded-md border border-border bg-card px-1.5 py-1.5 text-xs text-muted-foreground hover:border-destructive/40 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-60 sm:px-2"
         >
           <Trash2 className="h-3.5 w-3.5" />

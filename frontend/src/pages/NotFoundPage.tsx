@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { usePageTitle } from "@/hooks/use-page-title";
 
 export function NotFoundPage() {
-  usePageTitle("Page not found - TempMail");
+  usePageTitle("Page not found - SwiftBoxies");
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">

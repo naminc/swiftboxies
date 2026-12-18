@@ -22,6 +22,10 @@ const app: Express = express();
 
 app.set("trust proxy", 1);
 
+app.use("/api/inbound/cloudflare", (_req, res, next) => {
+  res.locals.receivedAt = new Date();
+  next();
+});
 app.use(express.json({ limit: "6mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use(
@@ -32,7 +36,7 @@ app.use(
       "Content-Type",
       "Authorization",
       "X-Requested-With",
-      "X-Mailbox-Token"
+      "X-Inbox-Token"
     ],
     credentials: true
   })
@@ -53,6 +57,10 @@ app.get("/", (req: Request, res: Response) => {
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/domains", domainRoutes);
+app.use(["/api/mailboxes", "/api/messages"], (_req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
 app.use("/api/mailboxes", mailboxRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/abuse", abuseRoutes);

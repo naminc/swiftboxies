@@ -1,4 +1,4 @@
-# Swift Inbox
+# SwiftBoxies
 
 **A self-hosted temporary email service with real inbound delivery and an admin console.**
 
@@ -14,17 +14,17 @@
 
 [Live site](https://swiftboxies.com/) | [Deployment guide](docs/deploy.md) | [Email Worker setup](docs/cloudflare-email-worker.md) | [Mailbox lifecycle](docs/mailbox-lifecycle.md)
 
-Visitors create an address, receive mail through Cloudflare Email Routing, and read messages in a responsive inbox. Operators manage domains, reports, settings, and retention from the admin dashboard. A mailbox access token protects public inbox actions; the admin console uses a separate session.
+Visitors open a time-limited viewing session on a receiving address. Anyone who knows an address can open their own session and see new mail, but cannot read mail received before their session opened. Operators manage domains, reports, settings, and the mail archive from the admin dashboard.
 
 ## Features
 
 - Configurable inbox viewing sessions, one-click renew, and browser restore
-- Capability-token access for public inbox, message, and mailbox actions
+- Independent inbox sessions on the same receiving address across devices
 - HTML/Text viewer with sanitized HTML in a sandboxed iframe and opt-in remote images
 - Server-Sent Events for new mail, with polling fallback
 - Custom domains and Cloudflare Email Routing inbound delivery
 - Admin console for domains, mailboxes, reports, settings, and cleanup
-- Separate message retention and inactive-mailbox cleanup policies
+- Configurable automatic and manual cleanup for expired sessions and archived mail
 - Maintenance mode, contact/abuse reports, and configurable site metadata
 
 ## Tech Stack
@@ -37,7 +37,7 @@ Visitors create an address, receive mail through Cloudflare Email Routing, and r
 ## Project Structure
 
 ```text
-swift-inbox/
+swiftboxies/
 ├─ backend/          # Express + Prisma API, workers, inbound webhook
 │  ├─ prisma/        # schema.prisma, migrations, seed.ts
 │  └─ src/           # app.ts, routes, controllers, services, configs
@@ -150,7 +150,7 @@ Variable reference:
 | `AUTH_SECRET` | Secret to sign admin session tokens (min 32 chars). |
 | `AUTH_COOKIE_NAME` | Name of the httpOnly admin session cookie. |
 | `AUTH_TOKEN_TTL_SECONDS` | Admin session token lifetime in seconds. |
-| `CLEANUP_INTERVAL_SECONDS` | How often the cleanup worker runs. |
+| `CLEANUP_INTERVAL_SECONDS` | Default cleanup interval, overridden by Admin Settings. |
 | `INBOUND_WEBHOOK_SECRET` | Shared secret to authenticate the Cloudflare inbound webhook (min 32 chars). |
 
 To generate a strong secret:
@@ -265,7 +265,7 @@ Full details and the Worker source are in `docs/cloudflare-email-worker.md`. Hig
    - `INBOUND_WEBHOOK_SECRET` (must match the backend `INBOUND_WEBHOOK_SECRET`)
 4. Create a routing rule (for example a catch-all) that sends incoming email to the Worker.
 5. Make sure the backend endpoint `/api/inbound/cloudflare` is publicly reachable over HTTPS.
-6. Test by sending an email to an address that was created in Swift Inbox.
+6. Test by sending an email to an address that was created in SwiftBoxies.
 
 The Worker forwards mail to the backend inbound endpoint. Set:
 
@@ -393,7 +393,7 @@ Check:
 - Worker variables `BACKEND_INBOUND_URL` and `INBOUND_WEBHOOK_SECRET` are set
 - The backend `/api/inbound/cloudflare` endpoint is publicly reachable
 - `INBOUND_WEBHOOK_SECRET` matches between the Worker and the backend
-- The target mailbox was created in Swift Inbox and has not been deleted by the owner or cleanup
+- The target mailbox was created in SwiftBoxies and has not been deleted by an admin or cleanup
 - Maintenance mode is off
 
 ### Admin login fails
@@ -411,9 +411,9 @@ Check:
 - Rotate `AUTH_SECRET` and `INBOUND_WEBHOOK_SECRET` periodically and if leaked.
 - Do not expose admin credentials.
 - Raw HTML emails are not rendered directly.
-- Public mailbox actions require a capability token. The browser stores it in localStorage; the backend stores only its hash. Treat a browser profile with an active inbox as sensitive.
+- Anyone who knows or guesses an address can open their own session and see mail that arrives while it is active, including OTP codes. Do not use a disposable address for sensitive accounts.
 - Expired viewing sessions do not expose old messages to public users after renewal. Admins retain messages for up to the configured retention period, subject to the per-mailbox message cap.
-- Legacy mailboxes created before capability tokens cannot be reclaimed by address alone. Read the [migration notes](docs/mailbox-lifecycle.md) before upgrading a live deployment.
+- The browser stores temporary session credentials for restore, not mail contents. Delete closes only the current session; only admins can explicitly delete addresses and their archives. Read the [mailbox lifecycle](docs/mailbox-lifecycle.md) before upgrading.
 - Use HTTPS in production.
 
 ## Verification Checklist

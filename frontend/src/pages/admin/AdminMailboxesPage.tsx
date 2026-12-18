@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { isMailboxExpired, useAdminMailboxes } from "@/hooks/use-admin-mailboxes";
+import { useAdminMailboxes } from "@/hooks/use-admin-mailboxes";
 import { useAdminTableState } from "@/hooks/use-admin-table-state";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { formatDate } from "@/lib/date";
@@ -24,7 +24,7 @@ import { formatDate } from "@/lib/date";
 const PAGE_LIMIT = 10;
 
 export function AdminMailboxesPage() {
-  usePageTitle("Admin Mailboxes - Swift Inbox");
+  usePageTitle("Admin Mailboxes - SwiftBoxies");
 
   const table = useAdminTableState({ limit: PAGE_LIMIT, withDomainFilter: true });
   const {
@@ -112,8 +112,7 @@ export function AdminMailboxesPage() {
                 <TableHead className="h-8">Address</TableHead>
                 <TableHead className="h-8">Domain</TableHead>
                 <TableHead className="h-8">Messages</TableHead>
-                <TableHead className="h-8">Status</TableHead>
-                <TableHead className="h-8">Expires</TableHead>
+                <TableHead className="h-8">Active sessions</TableHead>
                 <TableHead className="h-8">Created</TableHead>
                 <TableHead className="h-8 w-[96px] text-right">Actions</TableHead>
               </TableRow>
@@ -133,14 +132,7 @@ export function AdminMailboxesPage() {
                     <Badge variant="outline">{mailbox._count.messages}</Badge>
                   </TableCell>
                   <TableCell className="py-1.5">
-                    {isMailboxExpired(mailbox.expiresAt) ? (
-                      <Badge variant="destructive">Expired</Badge>
-                    ) : (
-                      <Badge variant="secondary">Active</Badge>
-                    )}
-                  </TableCell>
-                  <TableCell className="py-1.5 text-muted-foreground">
-                    {formatDate(mailbox.expiresAt)}
+                    <Badge variant="secondary">{mailbox._count.sessions}</Badge>
                   </TableCell>
                   <TableCell className="py-1.5 text-muted-foreground">
                     {formatDate(mailbox.createdAt)}

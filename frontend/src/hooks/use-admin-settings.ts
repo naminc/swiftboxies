@@ -22,11 +22,12 @@ export const DEFAULT_SETTINGS_FORM: AppSettings = {
   randomLocalPartMinLength: 6,
   randomLocalPartMaxLength: 10,
   adminMessageRetentionDays: 30,
-  inactiveMailboxRetentionDays: 90,
+  automaticCleanupEnabled: true,
+  cleanupIntervalSeconds: 600,
   allowPublicMailboxCreation: true,
   maintenanceMode: false,
   maintenanceMessage:
-    "Swift Inbox is under maintenance. Existing inboxes can be viewed, but new addresses and mailbox changes are paused.",
+    "SwiftBoxies is under maintenance. Existing inboxes can be viewed, but new addresses and mailbox changes are paused.",
   reservedLocalParts: [],
 };
 
@@ -53,7 +54,7 @@ export function normalizeSettingsForm(form: AppSettings): AppSettings {
     randomLocalPartMinLength: Number(form.randomLocalPartMinLength),
     randomLocalPartMaxLength: Number(form.randomLocalPartMaxLength),
     adminMessageRetentionDays: Number(form.adminMessageRetentionDays),
-    inactiveMailboxRetentionDays: Number(form.inactiveMailboxRetentionDays),
+    cleanupIntervalSeconds: Number(form.cleanupIntervalSeconds),
     maintenanceMessage: form.maintenanceMessage.trim(),
     reservedLocalParts: normalizeReservedLocalParts(form.reservedLocalParts),
   };

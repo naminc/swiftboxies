@@ -18,10 +18,6 @@ const EMPTY_MAILBOXES: MailboxListResponse = {
   },
 };
 
-export function isMailboxExpired(expiresAt: string | null) {
-  return Boolean(expiresAt) && new Date(expiresAt as string).getTime() <= Date.now();
-}
-
 export function useAdminMailboxes(table: { params: ListMailboxesParams }) {
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);

@@ -1,5 +1,5 @@
 {
-  "name": "swift-inbox-backend",
+  "name": "swiftboxies-backend",
   "version": "1.0.0",
   "main": "dist/server.js",
   "type": "module",

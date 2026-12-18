@@ -6,7 +6,7 @@ import { useAdminOperations } from "@/hooks/use-admin-operations";
 import { usePageTitle } from "@/hooks/use-page-title";
 
 export function AdminOperationsPage() {
-  usePageTitle("Admin Operations - Swift Inbox");
+  usePageTitle("Admin Operations - SwiftBoxies");
 
   const {
     stats,
@@ -31,7 +31,7 @@ export function AdminOperationsPage() {
         <div className="min-w-0">
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Operations</h1>
           <p className="mt-1 max-w-2xl text-sm leading-5 text-muted-foreground">
-            Monitor retained messages and inactive addresses, or run cleanup manually.
+            Monitor expired sessions and retained messages, or run cleanup manually.
           </p>
         </div>
         <div className="flex shrink-0 gap-2">
@@ -83,15 +83,15 @@ export function AdminOperationsPage() {
 
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
         <div className="rounded-md border border-border bg-card p-3">
-          <div className="text-xs text-muted-foreground">Expired mailboxes</div>
+          <div className="text-xs text-muted-foreground">Expired sessions</div>
           <div className="mt-0.5 text-xl font-semibold">
-            {isLoading ? "-" : (stats?.expiredMailboxes ?? 0)}
+            {isLoading ? "-" : (stats?.expiredSessions ?? 0)}
           </div>
         </div>
         <div className="rounded-md border border-border bg-card p-3">
-          <div className="text-xs text-muted-foreground">Purgeable mailboxes</div>
+          <div className="text-xs text-muted-foreground">Purgeable messages</div>
           <div className="mt-0.5 text-xl font-semibold">
-            {isLoading ? "-" : (stats?.purgeableMailboxes ?? 0)}
+            {isLoading ? "-" : (stats?.purgeableMessages ?? 0)}
           </div>
         </div>
         <div className="rounded-md border border-border bg-card p-3">
@@ -115,8 +115,7 @@ export function AdminOperationsPage() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        {stats?.purgeableMessages ?? 0} messages eligible for deletion. Empty expired addresses are
-        removed after {stats?.inactiveMailboxRetentionDays ?? 0} days without activity.
+        Cleanup keeps receiving addresses, even when they have no active sessions or messages.
       </p>
 
       <div className="rounded-md border border-border bg-card p-3">
@@ -128,12 +127,16 @@ export function AdminOperationsPage() {
           <div className="grid gap-2 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
               <span className="text-muted-foreground">Background cleanup</span>
-              <span className="font-medium text-foreground">Enabled</span>
+              <span className="font-medium text-foreground">
+                {stats ? (stats.automaticCleanupEnabled ? "Enabled" : "Disabled") : "Not available"}
+              </span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-muted-foreground">Schedule</span>
               <span className="font-medium text-foreground">
-                {stats?.nextRunHint ?? "Not available"}
+                {stats?.automaticCleanupEnabled
+                  ? `Every ${stats.cleanupIntervalSeconds} seconds`
+                  : "-"}
               </span>
             </div>
           </div>

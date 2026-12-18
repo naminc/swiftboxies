@@ -4,15 +4,11 @@ import prisma from "../configs/prisma";
 import { assertMaintenanceModeDisabled, getSettings } from "./settings.service";
 import { ApiError } from "../utils/api-error";
 import { buildMeta } from "../utils/pagination";
-import { createMailboxCapability } from "./mailbox-access.service";
+import { addressSchema } from "../validators/mailbox.validators";
 
 type CreateMailboxInput = {
   localPart?: string;
   domainId?: number;
-  expiresInMinutes?: number;
-};
-
-type RenewMailboxInput = {
   expiresInMinutes?: number;
 };
 
@@ -112,42 +108,15 @@ async function resolveDomain(domainId?: number) {
   return domain;
 }
 
-function createExpiresAt(expiresInMinutes: number | null, from = new Date()) {
-  if (!expiresInMinutes) return null;
-
-  return new Date(from.getTime() + expiresInMinutes * 60 * 1000);
-}
-
-export function isMailboxExpired(mailbox: { expiresAt: Date | string | null }) {
-  return Boolean(
-    mailbox.expiresAt && new Date(mailbox.expiresAt).getTime() <= Date.now()
-  );
-}
-
-export function assertMailboxReadable(mailbox: {
-  expiresAt: Date | string | null;
-}) {
-  if (isMailboxExpired(mailbox)) {
-    throw ApiError.gone("Mailbox has expired");
-  }
-}
-
 async function createMailboxRecord(
   localPart: string,
-  domain: { id: number; name: string },
-  expiresAt: Date | null
+  domain: { id: number; name: string }
 ) {
-  const now = new Date();
-  const { token, tokenHash } = createMailboxCapability();
-
   const mailbox = await prisma.mailbox.create({
     data: {
       localPart,
       address: `${localPart}@${domain.name}`,
-      domainId: domain.id,
-      expiresAt,
-      publicVisibleFrom: now,
-      access: { create: { tokenHash } }
+      domainId: domain.id
     },
     include: {
       domain: {
@@ -159,24 +128,17 @@ async function createMailboxRecord(
     }
   });
 
-  return { ...mailbox, accessToken: token };
+  return mailbox;
 }
 
-export async function createMailbox(
+export async function ensureMailboxAddress(
   input: CreateMailboxInput,
   options: { isAdmin?: boolean } = {}
 ) {
   const settings = await assertMaintenanceModeDisabled();
 
-  if (!settings.allowPublicMailboxCreation) {
-    throw ApiError.forbidden("Public mailbox creation is disabled");
-  }
-
   const reservedLocalParts = new Set(settings.reservedLocalParts);
   const domain = await resolveDomain(input.domainId);
-  const expiresAt = createExpiresAt(
-    input.expiresInMinutes ?? settings.defaultMailboxExpiryMinutes
-  );
 
   if (input.localPart) {
     if (!options.isAdmin && reservedLocalParts.has(input.localPart)) {
@@ -185,15 +147,33 @@ export async function createMailbox(
       );
     }
 
+    const address = `${input.localPart}@${domain.name}`;
+    if (!addressSchema.safeParse(address).success) {
+      throw ApiError.badRequest("Invalid mailbox address");
+    }
+    const existing = await prisma.mailbox.findUnique({
+      where: { address },
+      include: { domain: { select: { id: true, name: true } } }
+    });
+    if (existing) return existing;
+
+    if (!settings.allowPublicMailboxCreation) {
+      throw ApiError.forbidden("Public mailbox creation is disabled");
+    }
+
     try {
-      return await createMailboxRecord(input.localPart, domain, expiresAt);
+      return await createMailboxRecord(input.localPart, domain);
     } catch (error) {
       if (isUniqueConstraintError(error)) {
-        throw ApiError.conflict("Mailbox already exists");
+        return getMailboxByAddress(address);
       }
 
       throw error;
     }
+  }
+
+  if (!settings.allowPublicMailboxCreation) {
+    throw ApiError.forbidden("Public mailbox creation is disabled");
   }
 
   for (let attempt = 0; attempt < 8; attempt += 1) {
@@ -207,7 +187,7 @@ export async function createMailbox(
     }
 
     try {
-      return await createMailboxRecord(candidate, domain, expiresAt);
+      return await createMailboxRecord(candidate, domain);
     } catch (error) {
       if (!isUniqueConstraintError(error)) {
         throw error;
@@ -231,6 +211,7 @@ export async function listMailboxes(input: ListMailboxesInput) {
 
   const skip = (input.page - 1) * input.limit;
 
+  const now = new Date();
   const [items, total] = await prisma.$transaction([
     prisma.mailbox.findMany({
       where,
@@ -248,7 +229,8 @@ export async function listMailboxes(input: ListMailboxesInput) {
         },
         _count: {
           select: {
-            messages: true
+            messages: true,
+            sessions: { where: { expiresAt: { gt: now } } }
           }
         }
       }
@@ -282,48 +264,12 @@ export async function getMailboxByAddress(address: string) {
   return mailbox;
 }
 
-export async function renewMailbox(
-  address: string,
-  input: RenewMailboxInput = {}
-) {
-  const settings = await assertMaintenanceModeDisabled();
-  return prisma.$transaction(async tx => {
-    const locked = await tx.$queryRaw<Array<{ id: number }>>`
-      SELECT id FROM Mailbox WHERE address = ${address} FOR UPDATE
-    `;
-    if (!locked.length) throw ApiError.notFound("Mailbox not found");
-
-    const mailbox = await tx.mailbox.findUniqueOrThrow({
-      where: { address },
-      select: { expiresAt: true }
-    });
-    const now = new Date();
-    const wasExpired = Boolean(mailbox.expiresAt && mailbox.expiresAt <= now);
-
-    return tx.mailbox.update({
-      where: { address },
-      data: {
-        expiresAt: createExpiresAt(
-          input.expiresInMinutes ?? settings.defaultMailboxExpiryMinutes,
-          now
-        ),
-        ...(wasExpired && { publicVisibleFrom: now })
-      },
-      include: {
-        domain: {
-          select: {
-            id: true,
-            name: true
-          }
-        }
-      }
-    });
-  });
-}
-
-export async function deleteMailbox(address: string) {
-  await assertMaintenanceModeDisabled();
-  await deleteMailboxForAdmin(address);
+export async function assertPublicMailboxAllowed(address: string) {
+  const localPart = address.slice(0, address.lastIndexOf("@")).toLowerCase();
+  const settings = await getSettings();
+  if (settings.reservedLocalParts.includes(localPart)) {
+    throw ApiError.notFound("Mailbox not found");
+  }
 }
 
 export async function deleteMailboxForAdmin(address: string) {
@@ -347,36 +293,6 @@ export async function deleteAllMailboxes() {
   };
 }
 
-export async function listMailboxMessages(address: string) {
-  const mailbox = await getMailboxByAddress(address);
-
-  assertMailboxReadable(mailbox);
-
-  return prisma.message.findMany({
-    where: {
-      mailboxId: mailbox.id,
-      receivedAt: {
-        gte: mailbox.publicVisibleFrom
-      }
-    },
-    select: {
-      id: true,
-      fromAddress: true,
-      fromName: true,
-      subject: true,
-      textBody: true,
-      htmlBody: true,
-      isRead: true,
-      receivedAt: true
-    },
-    orderBy: {
-      receivedAt: "desc"
-    }
-  });
-}
-
-// Admin-only: intentionally does NOT call assertMailboxReadable so admins can
-// review messages of expired mailboxes during the retention window.
 export async function listMailboxMessagesForAdmin(address: string) {
   const mailbox = await getMailboxByAddress(address);
 

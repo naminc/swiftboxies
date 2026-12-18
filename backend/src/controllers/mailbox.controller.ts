@@ -5,23 +5,24 @@ import {
   type MailboxEvent
 } from "../services/inbox-events.service";
 import {
-  assertMailboxReadable,
-  createMailbox,
+  ensureMailboxAddress,
   deleteAllMailboxes,
-  deleteMailbox,
   deleteMailboxForAdmin,
-  getMailboxByAddress,
-  isMailboxExpired,
   listMailboxes,
-  listMailboxMessages,
-  listMailboxMessagesForAdmin,
-  renewMailbox
+  listMailboxMessagesForAdmin
 } from "../services/mailbox.service";
+import {
+  closeInboxSession,
+  listSessionMessages,
+  renewInboxSession,
+  requireInboxSession,
+  startInboxSession
+} from "../services/inbox-session.service";
+import { isSessionMessageVisible } from "../utils/mailbox-session";
 import { ApiError } from "../utils/api-error";
 import { ApiResponse } from "../utils/api-response";
 import { AsyncHandler } from "../utils/async-handler";
 import { getStringParam } from "../utils/params";
-import { assertMailboxAccess } from "../services/mailbox-access.service";
 import {
   addressSchema,
   createMailboxSchema,
@@ -56,9 +57,13 @@ export const postMailbox = AsyncHandler(async (req: Request, res: Response) => {
 
   const isAdmin = Boolean(res.locals.admin);
 
-  const mailbox = await createMailbox(result.data, { isAdmin });
+  const mailbox = await ensureMailboxAddress(result.data, { isAdmin });
+  const session = await startInboxSession(
+    mailbox.id,
+    result.data.expiresInMinutes
+  );
 
-  return ApiResponse.created(res, "Mailbox created", mailbox);
+  return ApiResponse.created(res, "Inbox session opened", session);
 });
 
 export const getMailboxes = AsyncHandler(
@@ -71,10 +76,9 @@ export const getMailboxes = AsyncHandler(
 
 export const getMailbox = AsyncHandler(async (req: Request, res: Response) => {
   const address = getAddressParam(req);
-  await assertMailboxAccess(address, req.get("X-Mailbox-Token"));
-  const mailbox = await getMailboxByAddress(address);
+  const session = await requireInboxSession(address, req.get("X-Inbox-Token"));
 
-  return ApiResponse.ok(res, "Mailbox fetched", mailbox);
+  return ApiResponse.ok(res, "Inbox session fetched", session);
 });
 
 export const patchMailboxRenew = AsyncHandler(
@@ -89,20 +93,20 @@ export const patchMailboxRenew = AsyncHandler(
     }
 
     const address = getAddressParam(req);
-    await assertMailboxAccess(address, req.get("X-Mailbox-Token"));
-    const mailbox = await renewMailbox(address, result.data);
+    const session = await renewInboxSession(
+      address,
+      req.get("X-Inbox-Token"),
+      result.data.expiresInMinutes
+    );
 
-    return ApiResponse.ok(res, "Mailbox renewed", mailbox);
+    return ApiResponse.ok(res, "Inbox session renewed", session);
   }
 );
 
-export const removeMailbox = AsyncHandler(
+export const removeInboxSession = AsyncHandler(
   async (req: Request, res: Response) => {
-    const address = getAddressParam(req);
-    await assertMailboxAccess(address, req.get("X-Mailbox-Token"));
-    await deleteMailbox(address);
-
-    return ApiResponse.Success(res, "Mailbox deleted", null, STATUS_CODES.OK);
+    await closeInboxSession(getAddressParam(req), req.get("X-Inbox-Token"));
+    return ApiResponse.ok(res, "Inbox session closed", null);
   }
 );
 
@@ -135,8 +139,10 @@ export const removeAllMailboxes = AsyncHandler(
 export const getMailboxMessages = AsyncHandler(
   async (req: Request, res: Response) => {
     const address = getAddressParam(req);
-    await assertMailboxAccess(address, req.get("X-Mailbox-Token"));
-    const messages = await listMailboxMessages(address);
+    const messages = await listSessionMessages(
+      address,
+      req.get("X-Inbox-Token")
+    );
 
     return ApiResponse.ok(res, "Mailbox messages fetched", messages);
   }
@@ -147,33 +153,52 @@ const SSE_HEARTBEAT_MS = 30_000;
 export const getMailboxEvents = AsyncHandler(
   async (req: Request, res: Response) => {
     const address = getAddressParam(req);
-    await assertMailboxAccess(address, req.get("X-Mailbox-Token"));
-    const mailbox = await getMailboxByAddress(address);
-
-    assertMailboxReadable(mailbox);
+    const token = req.get("X-Inbox-Token");
+    const session = await requireInboxSession(address, token);
 
     res.writeHead(STATUS_CODES.OK, {
       "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache, no-transform",
+      "Cache-Control": "no-store, no-transform",
       Connection: "keep-alive",
       "X-Accel-Buffering": "no"
     });
 
     res.write("retry: 5000\n\n");
 
-    const sendEvent = (event: MailboxEvent) => {
-      if (!isMailboxExpired(mailbox))
-        res.write(`data: ${JSON.stringify(event)}\n\n`);
+    const close = () => {
+      if (!res.writableEnded && !res.destroyed) res.end();
     };
-
-    const unsubscribe = subscribeToMailboxEvents(mailbox.id, sendEvent);
-
-    const heartbeat = setInterval(() => {
-      res.write(": heartbeat\n\n");
-    }, SSE_HEARTBEAT_MS);
-
-    req.on("close", () => {
+    const checkAndSend = async (event?: MailboxEvent) => {
+      try {
+        const current = await requireInboxSession(address, token);
+        if (res.writableEnded || res.destroyed) return;
+        if (!event) {
+          res.write(": heartbeat\n\n");
+        } else if (
+          isSessionMessageVisible(current, new Date(event.receivedAt))
+        ) {
+          res.write(`data: ${JSON.stringify({ type: "message" })}\n\n`);
+        }
+      } catch {
+        close();
+      }
+    };
+    const unsubscribe = subscribeToMailboxEvents(session.mailboxId, event => {
+      if (new Date(event.receivedAt) > session.startedAt)
+        void checkAndSend(event);
+    });
+    const heartbeat = setInterval(() => void checkAndSend(), SSE_HEARTBEAT_MS);
+    // A renewed client reconnects with the new deadline.
+    const expiryTimer = setTimeout(
+      close,
+      Math.min(
+        2_147_483_647,
+        Math.max(0, session.expiresAt.getTime() - Date.now())
+      )
+    );
+    res.on("close", () => {
       clearInterval(heartbeat);
+      clearTimeout(expiryTimer);
       unsubscribe();
     });
   }

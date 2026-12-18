@@ -13,13 +13,13 @@ export const SITE_DEFAULTS: Pick<
   | "metaAuthor"
   | "developerUrl"
 > = {
-  siteName: "Swift Inbox",
-  siteTitle: "Swift Inbox - Free Temporary Email",
+  siteName: "SwiftBoxies",
+  siteTitle: "SwiftBoxies - Free Temporary Email",
   heroHeading: "Free Temporary Email",
-  heroSubheading: "Free, fast, private temporary email address.",
-  metaKeywords: "temporary email,temp mail,disposable email,free email,privacy inbox",
+  heroSubheading: "Free, fast, shared temporary email address.",
+  metaKeywords: "temporary email,temp mail,disposable email,free email,shared inbox",
   metaDescription:
-    "Swift Inbox provides fast, private temporary email addresses for signups, verification codes, and short-lived inboxes.",
+    "SwiftBoxies provides fast, shared temporary email addresses and short-lived inbox sessions.",
   metaAuthor: "NAMINC",
   developerUrl: "https://naminc.dev",
 };

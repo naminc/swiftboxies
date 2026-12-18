@@ -19,7 +19,7 @@ const SETTINGS_TABS: { id: SettingsTab; label: string }[] = [
 ];
 
 export function AdminSettingsPage() {
-  usePageTitle("Admin Settings - Swift Inbox");
+  usePageTitle("Admin Settings - SwiftBoxies");
 
   const [activeTab, setActiveTab] = useState<SettingsTab>("identity");
   const {

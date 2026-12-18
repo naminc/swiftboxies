@@ -10,7 +10,7 @@ const questions = [
   {
     question: "How long do messages last?",
     answer:
-      "Messages are temporary and may disappear when the inbox refreshes, the domain changes, or the session is cleared.",
+      "Messages in the current viewing session remain available until expiry or retention cleanup. Opening an expired address starts a new session; older messages stay available to admins only.",
   },
   {
     question: "Can I use it for important accounts?",
@@ -25,12 +25,17 @@ const questions = [
   {
     question: "Why did my inbox disappear?",
     answer:
-      "Disposable inboxes are short-lived by design. Refreshes, browser changes, and domain availability can affect what you see.",
+      "A viewing session may have expired or an admin may have deleted the address. You can reopen an existing address on another device, but messages from a previous session do not return to the public inbox.",
   },
   {
     question: "Is this private?",
     answer:
-      "It is useful for reducing exposure of your personal address, but temporary inboxes should not be treated as secure storage.",
+      "Earlier mail is not available to new sessions. However, anyone who knows or guesses the address can open another session and see mail sent while both sessions are active. Do not use it for sensitive accounts.",
+  },
+  {
+    question: "Can I open the same address on another device?",
+    answer:
+      "Yes. Enter the same username and domain, then select Get Email. The second device starts with an empty inbox. Both devices see mail received while both sessions are active. Delete closes only the current session.",
   },
   {
     question: "Can I choose another address?",
@@ -40,7 +45,7 @@ const questions = [
 ];
 
 export function FaqPage() {
-  usePageTitle("FAQ - TempMail");
+  usePageTitle("FAQ - SwiftBoxies");
 
   return (
     <PageLayout>

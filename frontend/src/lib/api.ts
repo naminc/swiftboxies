@@ -12,12 +12,12 @@ import type {
   CreateMailboxInput,
   DeleteAllMailboxesInput,
   DeleteAllMailboxesResult,
+  InboxSession,
   ListMailboxesParams,
-  Mailbox,
   MailboxListResponse,
   RenewMailboxInput,
 } from "@/types/mailbox";
-import type { InboxMessage, MessageDetail } from "@/types/message";
+import type { InboxMessage } from "@/types/message";
 import type { AppSettings, PublicSettings, UpdateSettingsInput } from "@/types/settings";
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:9000";
@@ -56,7 +56,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const response = await fetch(`${API_URL}${path}`, {
       ...init,
       credentials: "include",
-      signal: init?.signal ?? controller.signal,
+      signal: init?.signal ? AbortSignal.any([init.signal, controller.signal]) : controller.signal,
       headers,
     });
 
@@ -129,7 +129,7 @@ export function deleteDomain(id: number) {
 }
 
 export function createMailbox(input: CreateMailboxInput = {}) {
-  return request<Mailbox & { accessToken: string }>("/api/mailboxes", {
+  return request<InboxSession & { token: string }>("/api/mailboxes", {
     method: "POST",
     body: JSON.stringify(input),
   });
@@ -146,28 +146,29 @@ export function listMailboxes(params: ListMailboxesParams = {}) {
   );
 }
 
-function mailboxHeaders(token: string) {
-  return { "X-Mailbox-Token": token };
+function inboxHeaders(token: string) {
+  return { "X-Inbox-Token": token };
 }
 
-export function getMailbox(address: string, token: string) {
-  return request<Mailbox>(`/api/mailboxes/${encodedAddress(address)}`, {
-    headers: mailboxHeaders(token),
+export function getInboxSession(address: string, token: string, signal?: AbortSignal) {
+  return request<InboxSession>(`/api/mailboxes/${encodedAddress(address)}`, {
+    headers: inboxHeaders(token),
+    signal,
   });
 }
 
-export function renewMailbox(address: string, token: string, input: RenewMailboxInput = {}) {
-  return request<Mailbox>(`/api/mailboxes/${encodedAddress(address)}/renew`, {
+export function renewInboxSession(address: string, token: string, input: RenewMailboxInput = {}) {
+  return request<InboxSession>(`/api/mailboxes/${encodedAddress(address)}/renew`, {
     method: "PATCH",
-    headers: mailboxHeaders(token),
+    headers: inboxHeaders(token),
     body: JSON.stringify(input),
   });
 }
 
-export function deleteMailbox(address: string, token: string) {
-  return request<null>(`/api/mailboxes/${encodedAddress(address)}`, {
+export function closeInboxSession(address: string, token: string) {
+  return request<null>(`/api/mailboxes/${encodedAddress(address)}/session`, {
     method: "DELETE",
-    headers: mailboxHeaders(token),
+    headers: inboxHeaders(token),
   });
 }
 
@@ -182,35 +183,15 @@ export function deleteAllMailboxes(input: DeleteAllMailboxesInput) {
   });
 }
 
-export function getMailboxMessages(address: string, token: string) {
+export function getMailboxMessages(address: string, token: string, signal?: AbortSignal) {
   return request<InboxMessage[]>(`/api/mailboxes/${encodedAddress(address)}/messages`, {
-    headers: mailboxHeaders(token),
+    headers: inboxHeaders(token),
+    signal,
   });
 }
 
 export function getAdminMailboxMessages(address: string) {
   return request<InboxMessage[]>(`/api/mailboxes/${encodedAddress(address)}/admin/messages`);
-}
-
-export function getMessage(id: number, mailboxAddress: string, token: string) {
-  return request<MessageDetail>(`/api/messages/${id}${queryString({ mailboxAddress })}`, {
-    headers: mailboxHeaders(token),
-  });
-}
-
-export function markMessageRead(id: number, mailboxAddress: string, token: string, isRead = true) {
-  return request<MessageDetail>(`/api/messages/${id}/read${queryString({ mailboxAddress })}`, {
-    method: "PATCH",
-    headers: mailboxHeaders(token),
-    body: JSON.stringify({ isRead }),
-  });
-}
-
-export function deleteMessage(id: number, mailboxAddress: string, token: string) {
-  return request<null>(`/api/messages/${id}${queryString({ mailboxAddress })}`, {
-    method: "DELETE",
-    headers: mailboxHeaders(token),
-  });
 }
 
 export function createAbuseReport(input: CreateAbuseReportInput) {

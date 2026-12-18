@@ -116,11 +116,11 @@ export function validateSettingsForm(form: AppSettings): string | null {
   }
 
   if (
-    !Number.isInteger(form.inactiveMailboxRetentionDays) ||
-    form.inactiveMailboxRetentionDays < form.adminMessageRetentionDays ||
-    form.inactiveMailboxRetentionDays > 365
+    !Number.isInteger(form.cleanupIntervalSeconds) ||
+    form.cleanupIntervalSeconds < 30 ||
+    form.cleanupIntervalSeconds > 86_400
   ) {
-    return "Inactive mailbox retention must be between admin message retention and 365 days";
+    return "Cleanup interval must be an integer between 30 and 86,400 seconds";
   }
 
   if (!form.maintenanceMessage) {

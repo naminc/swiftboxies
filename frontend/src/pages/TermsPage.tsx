@@ -4,7 +4,7 @@ import { usePageTitle } from "@/hooks/use-page-title";
 const sections = [
   {
     title: "Use of Service",
-    body: "TempMail provides temporary inbox tools for convenience, testing, and privacy-minded browsing. Do not use the service for spam, fraud, abuse, harassment, or activity that violates applicable laws.",
+    body: "SwiftBoxies provides shared temporary inboxes for convenience and testing. Do not use the service for spam, fraud, abuse, harassment, or activity that violates applicable laws.",
   },
   {
     title: "Temporary Inbox Data",
@@ -25,7 +25,7 @@ const sections = [
 ];
 
 export function TermsPage() {
-  usePageTitle("Terms - TempMail");
+  usePageTitle("Terms - SwiftBoxies");
 
   return (
     <PageLayout>
@@ -36,8 +36,8 @@ export function TermsPage() {
             Terms of Service
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            These terms describe the basic rules for using TempMail. By using the app, you agree to
-            use it responsibly and only for lawful purposes.
+            These terms describe the basic rules for using SwiftBoxies. By using the app, you agree
+            to use it responsibly and only for lawful purposes.
           </p>
         </div>
 

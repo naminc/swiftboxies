@@ -8,7 +8,7 @@ import { useAdminLogin } from "@/hooks/use-admin-login";
 import { usePageTitle } from "@/hooks/use-page-title";
 
 export function AdminLoginPage() {
-  usePageTitle("Admin Login - Swift Inbox");
+  usePageTitle("Admin Login - SwiftBoxies");
 
   const {
     email,
@@ -39,7 +39,7 @@ export function AdminLoginPage() {
           </span>
           <div>
             <h1 className="text-lg font-semibold leading-none">Admin Login</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Swift Inbox operations console</p>
+            <p className="mt-1 text-sm text-muted-foreground">SwiftBoxies operations console</p>
           </div>
         </div>
 

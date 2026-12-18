@@ -1,4 +1,4 @@
-# Swift Inbox — Deployment Guide
+# SwiftBoxies - Deployment Guide
 
 ## Prerequisites
 

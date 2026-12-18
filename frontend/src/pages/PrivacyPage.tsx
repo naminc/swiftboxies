@@ -9,7 +9,7 @@ const sections = [
   },
   {
     title: "No account registration",
-    body: "TempMail does not require you to create an account to use the inbox interface. Avoid sending sensitive or long-term account recovery information to temporary addresses.",
+    body: "SwiftBoxies does not require an account. Anyone who knows an address can open a new session and see new mail, so avoid sending sensitive or account recovery information to it.",
   },
   {
     title: "Clipboard and browser behavior",
@@ -26,7 +26,7 @@ const sections = [
 ];
 
 export function PrivacyPage() {
-  usePageTitle("Privacy - TempMail");
+  usePageTitle("Privacy - SwiftBoxies");
   const { data: settings } = usePublicSettings();
 
   return (
@@ -36,8 +36,8 @@ export function PrivacyPage() {
           <p className="text-sm font-medium text-primary">Privacy</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">Privacy Policy</h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            TempMail is designed for temporary inbox use. This page explains the practical privacy
-            expectations for disposable email addresses.
+            SwiftBoxies is designed for temporary inbox use. This page explains the practical
+            privacy expectations for disposable email addresses.
           </p>
         </div>
 
@@ -45,13 +45,14 @@ export function PrivacyPage() {
           <section>
             <h2 className="text-lg font-semibold text-foreground">Inbox access and retention</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Your browser stores an access key for the current address. Anyone with that key can
-              open or delete the inbox, so do not share it. After a viewing session expires,
-              incoming messages may still be stored for admin review but will not appear when you
-              reopen the inbox. Messages are retained for up to{" "}
-              {settings?.adminMessageRetentionDays ?? 30}
-              days, subject to the per-mailbox message limit. Deleting an address removes its
-              messages immediately.
+              Your browser stores a credential for each inbox session you open. A new session cannot
+              read older mail. Anyone who knows the address can open a separate session and see mail
+              arriving while their session is active, including verification codes. Deleting your
+              session does not delete the address or its archive. Incoming mail can be stored for
+              admin review even when nobody has an active session. The configured message retention
+              is {settings?.adminMessageRetentionDays ?? 30}
+              days, enforced when cleanup runs. The per-address message limit may remove older
+              messages sooner. Admins can permanently delete addresses and their messages.
             </p>
           </section>
           {sections.map((section) => (

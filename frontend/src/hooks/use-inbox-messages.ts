@@ -1,100 +1,89 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useInboxEvents } from "@/hooks/use-inbox-events";
-import { deleteMessage, getMailboxMessages, markMessageRead } from "@/lib/api";
+import { isClosedInboxError } from "@/hooks/use-current-mailbox";
+import { getMailboxMessages } from "@/lib/api";
 import { mapInboxMessage } from "@/lib/email-content";
 import { errorMessage } from "@/lib/errors";
 import { queryKeys } from "@/lib/query-keys";
 import type { EmailListItem } from "@/types/message";
-import type { InboxMessage } from "@/types/message";
+import type { InboxSession } from "@/types/mailbox";
 
 const EMPTY_EMAILS: EmailListItem[] = [];
 
 export function useInboxMessages(
-  mailboxAddress: string,
-  mailboxToken: string | null,
+  session: (InboxSession & { token: string }) | null,
   isMailboxExpired: boolean,
-  publicVisibleFrom: string | null,
 ) {
   const queryClient = useQueryClient();
+  const mailboxAddress = session?.mailbox.address ?? "";
+  const sessionId = session?.id;
+  const [closedSessionId, setClosedSessionId] = useState<number | undefined>();
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [seenIds, setSeenIds] = useState<Set<string>>(() => new Set());
   const [isRefreshPending, setIsRefreshPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const currentMailboxAddressRef = useRef(mailboxAddress);
   currentMailboxAddressRef.current = mailboxAddress;
   const messagesKey = useMemo(
-    () => [...queryKeys.mailboxMessages(mailboxAddress), mailboxToken, publicVisibleFrom] as const,
-    [mailboxAddress, mailboxToken, publicVisibleFrom],
+    () => [...queryKeys.mailboxMessages(mailboxAddress), sessionId] as const,
+    [mailboxAddress, sessionId],
   );
+  const enabled = Boolean(session) && !isMailboxExpired && closedSessionId !== sessionId;
 
   const isStreamConnected = useInboxEvents(
     mailboxAddress,
-    mailboxToken,
-    Boolean(mailboxAddress && mailboxToken) && !isMailboxExpired,
+    sessionId,
+    session?.token,
+    session?.expiresAt,
+    enabled,
   );
 
   const messagesQuery = useQuery({
     queryKey: messagesKey,
-    queryFn: () => getMailboxMessages(mailboxAddress, mailboxToken!),
-    enabled: Boolean(mailboxAddress && mailboxToken) && !isMailboxExpired,
-    refetchInterval:
-      mailboxAddress && !isMailboxExpired ? (isStreamConnected ? 30000 : 5000) : false,
+    queryFn: ({ signal }) => getMailboxMessages(mailboxAddress, session!.token, signal),
+    enabled,
+    retry: (count, err) => !isClosedInboxError(err) && count < 2,
+    refetchInterval: enabled ? (isStreamConnected ? 30000 : 5000) : false,
     refetchIntervalInBackground: false,
     select: (messages) => messages.map(mapInboxMessage),
   });
 
-  const markMessageReadMutation = useMutation({
-    mutationFn: ({
-      messageId,
-      mailboxAddress: addr,
-      isRead,
-      token,
-    }: {
-      messageId: number;
-      mailboxAddress: string;
-      isRead: boolean;
-      token: string;
-    }) => markMessageRead(messageId, addr, token, isRead),
-  });
-
-  const deleteMessageMutation = useMutation({
-    mutationFn: ({
-      messageId,
-      mailboxAddress: addr,
-      token,
-    }: {
-      messageId: number;
-      mailboxAddress: string;
-      token: string;
-    }) => deleteMessage(messageId, addr, token),
-    onSuccess: (_data, { messageId, mailboxAddress: addr }) => {
-      queryClient.setQueriesData<InboxMessage[]>(
-        { queryKey: queryKeys.mailboxMessages(addr) },
-        (cur) => cur?.filter((m) => m.id !== messageId),
-      );
-      if (currentMailboxAddressRef.current === addr) {
-        setActiveId((cur) => (cur === String(messageId) ? null : cur));
-        setError(null);
-      }
-    },
-  });
-
-  const emails = isMailboxExpired ? EMPTY_EMAILS : (messagesQuery.data ?? EMPTY_EMAILS);
+  const isClosed = Boolean(
+    session && (closedSessionId === sessionId || isClosedInboxError(messagesQuery.error)),
+  );
+  const hideMessages = isMailboxExpired || isClosed;
+  const emails = useMemo(
+    () =>
+      hideMessages
+        ? EMPTY_EMAILS
+        : (messagesQuery.data ?? EMPTY_EMAILS).map((item) => ({
+            ...item,
+            unread: !seenIds.has(item.id),
+          })),
+    [hideMessages, messagesQuery.data, seenIds],
+  );
   const active = emails.find((item) => item.id === activeId) ?? null;
-  const isMessagesLoading = Boolean(mailboxAddress) && !isMailboxExpired && messagesQuery.isPending;
+  const isMessagesLoading = enabled && messagesQuery.isPending;
 
   useEffect(() => {
     setError(null);
     setActiveId(null);
-  }, [mailboxAddress, mailboxToken, publicVisibleFrom]);
+    setSeenIds(new Set());
+  }, [sessionId]);
 
   useEffect(() => {
-    if (isMailboxExpired) {
+    if (isClosedInboxError(messagesQuery.error)) setClosedSessionId(sessionId);
+  }, [messagesQuery.error, sessionId]);
+
+  useEffect(() => {
+    if (isMailboxExpired || (sessionId !== undefined && closedSessionId === sessionId)) {
       setError(null);
       setActiveId(null);
+      queryClient.removeQueries({ queryKey: messagesKey, exact: true });
     }
-  }, [isMailboxExpired]);
+  }, [closedSessionId, isMailboxExpired, messagesKey, queryClient, sessionId]);
 
   useEffect(() => {
     if (
@@ -123,50 +112,11 @@ export function useInboxMessages(
     setActiveId((cur) => (cur && emails.some((e) => e.id === cur) ? cur : null));
   }, [emails]);
 
-  const handleSelect = useCallback(
-    (id: string) => {
-      setError(null);
-      setActiveId(id);
-      const messageId = Number(id);
-      if (!Number.isInteger(messageId) || !mailboxAddress || !mailboxToken) return;
-
-      queryClient.setQueryData<InboxMessage[]>(messagesKey, (cur) =>
-        cur?.map((m) => (m.id === messageId ? { ...m, isRead: true } : m)),
-      );
-
-      markMessageReadMutation.mutate(
-        { messageId, mailboxAddress, token: mailboxToken, isRead: true },
-        {
-          onError: (err) => {
-            if (currentMailboxAddressRef.current !== mailboxAddress) return;
-            setError(errorMessage(err, "Could not mark message as read"));
-            void queryClient.invalidateQueries({
-              queryKey: queryKeys.mailboxMessages(mailboxAddress),
-            });
-          },
-        },
-      );
-    },
-    [mailboxAddress, mailboxToken, markMessageReadMutation, messagesKey, queryClient, setError],
-  );
-
-  const handleDeleteMessage = useCallback(
-    (id: string) => {
-      const messageId = Number(id);
-      if (!Number.isInteger(messageId) || !mailboxAddress || !mailboxToken) return;
-      setError(null);
-      deleteMessageMutation.mutate(
-        { messageId, mailboxAddress, token: mailboxToken },
-        {
-          onError: (err) => {
-            if (currentMailboxAddressRef.current !== mailboxAddress) return;
-            setError(errorMessage(err, "Could not delete message"));
-          },
-        },
-      );
-    },
-    [deleteMessageMutation, mailboxAddress, mailboxToken, setError],
-  );
+  const handleSelect = useCallback((id: string) => {
+    setError(null);
+    setActiveId(id);
+    setSeenIds((current) => new Set(current).add(id));
+  }, []);
 
   const refetchMessages = useCallback(() => {
     setError(null);
@@ -177,16 +127,15 @@ export function useInboxMessages(
 
   return {
     emails,
-    error,
+    error: isClosed ? "This inbox session has ended. Select Get Email to start a new one." : error,
+    isClosed,
     active,
     activeId,
     isMessagesLoading,
     isRefreshPending,
     setIsRefreshPending,
     clearError,
-    isDeletingMessage: deleteMessageMutation.isPending,
     handleSelect,
-    handleDeleteMessage,
     refetchMessages,
   };
 }

@@ -51,7 +51,7 @@ export function IdentitySection({ settings, setSettings }: SettingsSectionProps)
             }
           />
           <p className="text-xs text-muted-foreground">
-            Browser tab title, e.g. &quot;Swift Inbox - Free Temporary Email&quot;.{" "}
+            Browser tab title, e.g. &quot;SwiftBoxies - Free Temporary Email&quot;.{" "}
             {settings.siteTitle.trim().length}/120
           </p>
         </div>

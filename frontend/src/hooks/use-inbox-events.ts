@@ -4,12 +4,18 @@ import { useEffect, useState } from "react";
 import { API_URL } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 
-export function useInboxEvents(mailboxAddress: string, token: string | null, enabled: boolean) {
+export function useInboxEvents(
+  mailboxAddress: string,
+  sessionId: number | undefined,
+  token: string | undefined,
+  expiresAt: string | undefined,
+  enabled: boolean,
+) {
   const queryClient = useQueryClient();
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    if (!mailboxAddress || !token || !enabled) return;
+    if (!mailboxAddress || !sessionId || !token || !expiresAt || !enabled) return;
 
     const controller = new AbortController();
     let retryTimer: number | undefined;
@@ -19,8 +25,7 @@ export function useInboxEvents(mailboxAddress: string, token: string | null, ena
         const response = await fetch(
           `${API_URL}/api/mailboxes/${encodeURIComponent(mailboxAddress)}/events`,
           {
-            credentials: "include",
-            headers: { "X-Mailbox-Token": token },
+            headers: { "X-Inbox-Token": token },
             signal: controller.signal,
           },
         );
@@ -41,7 +46,7 @@ export function useInboxEvents(mailboxAddress: string, token: string | null, ena
             buffer = buffer.slice(boundary + 2);
             if (frame.split("\n").some((line) => line.startsWith("data:"))) {
               void queryClient.invalidateQueries({
-                queryKey: queryKeys.mailboxMessages(mailboxAddress),
+                queryKey: [...queryKeys.mailboxMessages(mailboxAddress), sessionId],
               });
             }
             boundary = buffer.indexOf("\n\n");
@@ -50,8 +55,10 @@ export function useInboxEvents(mailboxAddress: string, token: string | null, ena
       } catch {
         // Polling remains active while the stream is disconnected.
       } finally {
-        setIsConnected(false);
-        if (!controller.signal.aborted) retryTimer = window.setTimeout(() => void connect(), 5000);
+        if (!controller.signal.aborted) {
+          setIsConnected(false);
+          retryTimer = window.setTimeout(() => void connect(), 5000);
+        }
       }
     };
 
@@ -61,7 +68,7 @@ export function useInboxEvents(mailboxAddress: string, token: string | null, ena
       window.clearTimeout(retryTimer);
       setIsConnected(false);
     };
-  }, [enabled, mailboxAddress, queryClient, token]);
+  }, [enabled, expiresAt, mailboxAddress, queryClient, sessionId, token]);
 
   return isConnected;
 }

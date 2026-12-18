@@ -1,4 +1,4 @@
-import { Check, Copy, KeyRound, Loader2, Mail, Trash2 } from "lucide-react";
+import { Check, Copy, KeyRound, Mail } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { EmailHtmlView } from "@/components/tempmail/EmailHtmlView";
@@ -11,13 +11,11 @@ import type { EmailListItem } from "@/types/message";
 interface Props {
   email: EmailListItem | null;
   to: string;
-  isDeleting?: boolean;
-  onDelete?: (id: string) => void;
 }
 
 type ViewMode = "html" | "text";
 
-export function EmailViewer({ email, to, isDeleting = false, onDelete }: Props) {
+export function EmailViewer({ email, to }: Props) {
   const [viewMode, setViewMode] = useState<ViewMode>("html");
   const [showImages, setShowImages] = useState(false);
   const [otpCopyState, setOtpCopyState] = useState<"idle" | "copied" | "failed">("idle");
@@ -98,22 +96,6 @@ export function EmailViewer({ email, to, isDeleting = false, onDelete }: Props) 
                   </button>
                 ))}
               </div>
-            )}
-            {onDelete && (
-              <button
-                type="button"
-                onClick={() => onDelete(email.id)}
-                disabled={isDeleting}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground hover:border-destructive/40 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-60"
-                aria-label="Delete message"
-                title="Delete message"
-              >
-                {isDeleting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Trash2 className="h-4 w-4" />
-                )}
-              </button>
             )}
           </div>
         </div>

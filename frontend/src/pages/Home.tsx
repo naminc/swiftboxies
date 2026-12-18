@@ -11,7 +11,6 @@ import { useCurrentMailbox } from "@/hooks/use-current-mailbox";
 import { useInboxMessages } from "@/hooks/use-inbox-messages";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { usePublicSettings } from "@/hooks/use-public-settings";
-import { errorMessage } from "@/lib/errors";
 import { SITE_DEFAULTS } from "@/lib/site-defaults";
 
 export function Home() {
@@ -25,18 +24,13 @@ export function Home() {
 
   const mb = useCurrentMailbox();
 
-  const inbox = useInboxMessages(
-    mb.mailboxAddress,
-    mb.mailboxToken,
-    mb.isMailboxExpired,
-    mb.mailbox?.publicVisibleFrom ?? null,
-  );
+  const inbox = useInboxMessages(mb.session, mb.isMailboxExpired);
   const visibleError = mb.error ?? inbox.error;
 
   const isBusy = mb.isBusy || inbox.isRefreshPending;
 
   const handleRefresh = useCallback(() => {
-    if (inbox.isRefreshPending || mb.isMaintenanceMode) return;
+    if (inbox.isRefreshPending || mb.isBusy || !mb.session || inbox.isClosed) return;
 
     inbox.clearError();
 
@@ -47,15 +41,7 @@ export function Home() {
 
     inbox.setIsRefreshPending(true);
 
-    if (mb.mailbox) {
-      void inbox.refetchMessages().finally(() => inbox.setIsRefreshPending(false));
-      return;
-    }
-
-    void mb
-      .createRandomMailbox()
-      .catch((err) => mb.setError(errorMessage(err, "Could not create mailbox")))
-      .finally(() => inbox.setIsRefreshPending(false));
+    void inbox.refetchMessages().finally(() => inbox.setIsRefreshPending(false));
   }, [inbox, mb]);
 
   return (
@@ -70,7 +56,7 @@ export function Home() {
         subtitle={heroSubheading}
         isLoading={mb.isDomainsLoading}
         isGenerating={mb.isGetEmailPending}
-        disabled={mb.isGetEmailPending || mb.isMaintenanceMode}
+        disabled={isBusy || mb.isMaintenanceMode}
         onUsernameChange={mb.handleUsernameChange}
         onDomainChange={mb.handleDomainChange}
         onGenerate={mb.handleCreate}
@@ -90,17 +76,18 @@ export function Home() {
         )}
 
         <Toolbar
-          email={mb.email}
+          email={mb.mailboxAddress}
           disabled={isBusy || mb.isMaintenanceMode}
-          expiryLabel={mb.expiryLabel}
-          expiryTone={mb.expiryTone}
-          isExpired={mb.isMailboxExpired}
+          expiryLabel={inbox.isClosed ? "Session ended" : mb.expiryLabel}
+          expiryTone={inbox.isClosed ? "expired" : mb.expiryTone}
+          isExpired={!mb.session || mb.isMailboxExpired || inbox.isClosed}
           isRefreshing={inbox.isRefreshPending}
           isRenewing={mb.isRenewing}
           onRandom={mb.handleRandom}
           onRefresh={handleRefresh}
-          onRenew={mb.mailbox ? () => void mb.handleRenew() : undefined}
-          onDelete={() => void mb.handleDelete()}
+          onRenew={mb.session && !mb.isMaintenanceMode ? mb.handleRenew : undefined}
+          onDelete={mb.session ? mb.handleDelete : undefined}
+          isDeleteDisabled={isBusy}
         />
 
         <div className="mt-4 grid min-w-0 gap-4 overflow-hidden md:h-[560px] md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
@@ -109,7 +96,7 @@ export function Home() {
               emails={inbox.emails}
               activeId={inbox.activeId}
               isLoading={inbox.isMessagesLoading}
-              isRefreshDisabled={mb.isMailboxExpired || mb.isMaintenanceMode}
+              isRefreshDisabled={!mb.session || mb.isMailboxExpired || inbox.isClosed || isBusy}
               isRandomDisabled={mb.isMaintenanceMode || isBusy}
               isRefreshing={inbox.isRefreshPending}
               onSelect={inbox.handleSelect}
@@ -118,12 +105,7 @@ export function Home() {
             />
           </div>
           <div className="min-h-0 min-w-0 overflow-hidden">
-            <EmailViewer
-              email={inbox.active}
-              to={mb.email}
-              isDeleting={inbox.isDeletingMessage}
-              onDelete={inbox.handleDeleteMessage}
-            />
+            <EmailViewer email={inbox.active} to={mb.mailboxAddress} />
           </div>
         </div>
       </main>

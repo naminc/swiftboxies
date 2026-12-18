@@ -84,7 +84,10 @@ export const postCloudflareInboundEmail = AsyncHandler(
       );
     }
 
-    const inboundResult = await receiveCloudflareEmail(result.data);
+    const inboundResult = await receiveCloudflareEmail(
+      result.data,
+      res.locals.receivedAt
+    );
 
     return ApiResponse.ok(
       res,

@@ -1,5 +1,5 @@
 {
-  "name": "swift-inbox",
+  "name": "swiftboxies-frontend",
   "private": true,
   "packageManager": "npm@11.12.1",
   "sideEffects": false,
@@ -10,6 +10,7 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
+    "test": "node --experimental-strip-types --test test/*.test.mjs",
     "format": "prettier --write ."
   },
   "dependencies": {

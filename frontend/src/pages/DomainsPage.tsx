@@ -13,7 +13,7 @@ import type { PublicDomain } from "@/types/domain";
 const EMPTY_DOMAINS: PublicDomain[] = [];
 
 export function DomainsPage() {
-  usePageTitle("Domains - TempMail");
+  usePageTitle("Domains - SwiftBoxies");
 
   const domainsQuery = useQuery({
     queryKey: queryKeys.publicDomains,

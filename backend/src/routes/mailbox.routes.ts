@@ -9,7 +9,7 @@ import {
   postMailbox,
   removeAllMailboxes,
   removeAdminMailbox,
-  removeMailbox
+  removeInboxSession
 } from "../controllers/mailbox.controller";
 import { attachOptionalAdmin } from "../middlewares/attach-optional-admin";
 import {
@@ -40,7 +40,7 @@ router.delete(
 router.get("/:address/messages", getMailboxMessages);
 router.get("/:address/events", getMailboxEvents);
 router.patch("/:address/renew", mutationLimiter, patchMailboxRenew);
+router.delete("/:address/session", mutationLimiter, removeInboxSession);
 router.get("/:address", getMailbox);
-router.delete("/:address", mutationLimiter, removeMailbox);
 
 export default router;

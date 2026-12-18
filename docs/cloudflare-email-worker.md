@@ -1,6 +1,6 @@
 # Cloudflare Email Worker
 
-Use this Worker for the `swift-inbox-inbound` Email Worker in Cloudflare.
+Use this Worker for the existing `swift-inbox-inbound` Email Worker in Cloudflare. The Worker identifier is retained for deployment compatibility.
 
 ## Worker Variables
 
@@ -53,7 +53,7 @@ async function fetchWithTimeout(url, init, timeoutMs) {
 
 export default {
   async fetch() {
-    return new Response("Swift Inbox inbound worker is running", {
+    return new Response("SwiftBoxies inbound worker is running", {
       status: 200,
     });
   },

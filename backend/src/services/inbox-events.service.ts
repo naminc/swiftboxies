@@ -1,6 +1,5 @@
 export type MailboxEvent = {
   type: "message";
-  messageId: number;
   receivedAt: string;
 };
 
