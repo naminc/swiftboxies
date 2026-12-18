@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import { StatusMessage } from "@/components/feedback/StatusMessage";
 import {
   Dialog,
@@ -30,13 +31,16 @@ export function AbuseReportDialog({
   onStatusChange,
   onClose,
 }: AbuseReportDialogProps) {
+  const { locale, t } = useLanguage();
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Abuse report #{report?.id}</DialogTitle>
+          <DialogTitle>
+            {report ? t("admin.reportNumber", { id: String(report.id) }) : t("admin.reportDetails")}
+          </DialogTitle>
           <DialogDescription>
-            {report ? formatDateTime(report.createdAt) : "Report details"}
+            {report ? formatDateTime(report.createdAt, locale) : t("admin.reportDetails")}
           </DialogDescription>
         </DialogHeader>
 
@@ -47,20 +51,22 @@ export function AbuseReportDialog({
         )}
 
         {isLoading ? (
-          <div className="py-8 text-center text-sm text-muted-foreground">Loading report...</div>
+          <div className="py-8 text-center text-sm text-muted-foreground">
+            {t("admin.loadingReport")}
+          </div>
         ) : report ? (
           <div className="space-y-4">
             <dl className="grid gap-2 text-sm">
               <div className="grid gap-1 sm:grid-cols-[110px_minmax(0,1fr)]">
-                <dt className="text-muted-foreground">Email</dt>
-                <dd className="break-all font-mono">{report.email ?? "Anonymous"}</dd>
+                <dt className="text-muted-foreground">{t("common.email")}</dt>
+                <dd className="break-all font-mono">{report.email ?? t("common.anonymous")}</dd>
               </div>
               <div className="grid gap-1 sm:grid-cols-[110px_minmax(0,1fr)]">
                 <dt className="text-muted-foreground">IP</dt>
                 <dd className="break-all font-mono">{report.ipAddress ?? "-"}</dd>
               </div>
               <div className="grid gap-1 sm:grid-cols-[110px_minmax(0,1fr)]">
-                <dt className="text-muted-foreground">Status</dt>
+                <dt className="text-muted-foreground">{t("common.status")}</dt>
                 <dd>
                   <AbuseStatusSelect
                     value={report.status}
@@ -71,7 +77,7 @@ export function AbuseReportDialog({
                 </dd>
               </div>
               <div className="grid gap-1 sm:grid-cols-[110px_minmax(0,1fr)]">
-                <dt className="text-muted-foreground">User agent</dt>
+                <dt className="text-muted-foreground">{t("admin.userAgent")}</dt>
                 <dd className="break-all font-mono text-xs">{report.userAgent ?? "-"}</dd>
               </div>
             </dl>

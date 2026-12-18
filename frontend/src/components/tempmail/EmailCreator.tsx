@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import { Loader2 } from "lucide-react";
 
 export type EmailDomainOption = {
@@ -33,6 +34,7 @@ export function EmailCreator({
   onDomainChange,
   onGenerate,
 }: Props) {
+  const { t } = useLanguage();
   const isDisabled = disabled || isLoading || isGenerating || domains.length === 0;
   const showActionSpinner = isLoading || isGenerating;
 
@@ -45,18 +47,20 @@ export function EmailCreator({
         <input
           value={username}
           onChange={(e) => onUsernameChange(e.target.value.toLowerCase().replace(/\s/g, ""))}
-          placeholder="username"
+          placeholder={t("inbox.username")}
+          aria-label={t("inbox.username")}
           disabled={isDisabled}
           className="w-full min-w-0 flex-1 rounded-md border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/30"
         />
         <select
+          aria-label={t("common.domain")}
           value={domain}
           onChange={(e) => onDomainChange(e.target.value)}
           disabled={isDisabled}
           className="w-full min-w-0 rounded-md border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary/60 sm:w-auto"
         >
           {domains.length === 0 && (
-            <option value="">{isLoading ? "Loading domains..." : "No active domains"}</option>
+            <option value="">{isLoading ? t("inbox.loadingDomains") : t("inbox.noDomains")}</option>
           )}
           {domains.map((d) => (
             <option key={d.value} value={d.value}>
@@ -71,7 +75,7 @@ export function EmailCreator({
           className="relative inline-flex w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed sm:w-[128px]"
         >
           {showActionSpinner && <Loader2 className="absolute left-3 h-4 w-4 animate-spin" />}
-          <span>{isLoading ? "Loading..." : "Get Email"}</span>
+          <span>{isLoading ? t("common.loading") : t("inbox.getEmail")}</span>
         </button>
       </div>
     </section>

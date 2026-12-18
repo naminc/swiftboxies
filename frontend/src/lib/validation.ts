@@ -1,3 +1,4 @@
+import type { MessageKey } from "@/i18n/messages";
 import type { DomainInput } from "@/types/domain";
 import type { AppSettings } from "@/types/settings";
 
@@ -18,93 +19,93 @@ function isHttpUrl(value: string) {
 
 const CONTACT_MESSAGE_MIN_LENGTH = 10;
 
-export function validateSettingsForm(form: AppSettings): string | null {
+export function validateSettingsForm(form: AppSettings): MessageKey | null {
   if (!form.siteName) {
-    return "Site name is required";
+    return "validation.siteNameRequired";
   }
 
   if (form.siteName.length > 80) {
-    return "Site name must be 80 characters or fewer";
+    return "validation.siteNameLimit";
   }
 
   if (!form.siteTitle) {
-    return "Site title is required";
+    return "validation.siteTitleRequired";
   }
 
   if (form.siteTitle.length > 120) {
-    return "Site title must be 120 characters or fewer";
+    return "validation.siteTitleLimit";
   }
 
   if (!form.heroHeading) {
-    return "Hero heading is required";
+    return "validation.headingRequired";
   }
 
   if (form.heroHeading.length > 120) {
-    return "Hero heading must be 120 characters or fewer";
+    return "validation.headingLimit";
   }
 
   if (!form.heroSubheading) {
-    return "Hero subheading is required";
+    return "validation.subheadingRequired";
   }
 
   if (form.heroSubheading.length > 180) {
-    return "Hero subheading must be 180 characters or fewer";
+    return "validation.subheadingLimit";
   }
 
   if (!form.metaDescription) {
-    return "Meta description is required";
+    return "validation.descriptionRequired";
   }
 
   if (form.metaDescription.length > 300) {
-    return "Meta description must be 300 characters or fewer";
+    return "validation.descriptionLimit";
   }
 
   if (!form.metaKeywords) {
-    return "Meta keywords are required";
+    return "validation.keywordsRequired";
   }
 
   if (form.metaKeywords.length > 300) {
-    return "Meta keywords must be 300 characters or fewer";
+    return "validation.keywordsLimit";
   }
 
   if (!form.metaAuthor) {
-    return "Meta author is required";
+    return "validation.authorRequired";
   }
 
   if (form.metaAuthor.length > 80) {
-    return "Meta author must be 80 characters or fewer";
+    return "validation.authorLimit";
   }
 
   if (form.developerUrl.length > 2048) {
-    return "Developer URL must be 2048 characters or fewer";
+    return "validation.urlLimit";
   }
 
   if (!isHttpUrl(form.developerUrl)) {
-    return "Developer URL must be a valid HTTP or HTTPS URL";
+    return "validation.invalidUrl";
   }
 
   if (!emailPattern.test(form.supportEmail)) {
-    return "Support email must be valid";
+    return "validation.invalidSupportEmail";
   }
 
   if (!Number.isInteger(form.defaultMailboxExpiryMinutes) || form.defaultMailboxExpiryMinutes < 1) {
-    return "Mailbox expiry must be a positive integer";
+    return "validation.positiveExpiry";
   }
 
   if (!Number.isInteger(form.maxMailboxMessages) || form.maxMailboxMessages < 1) {
-    return "Max mailbox messages must be a positive integer";
+    return "validation.positiveMessageLimit";
   }
 
   if (!Number.isInteger(form.randomLocalPartMinLength) || form.randomLocalPartMinLength < 3) {
-    return "Random local part min length must be at least 3";
+    return "validation.randomMin";
   }
 
   if (!Number.isInteger(form.randomLocalPartMaxLength) || form.randomLocalPartMaxLength > 32) {
-    return "Random local part max length must be at most 32";
+    return "validation.randomMax";
   }
 
   if (form.randomLocalPartMinLength > form.randomLocalPartMaxLength) {
-    return "Random local part min length must be less than or equal to max length";
+    return "validation.randomRange";
   }
 
   if (
@@ -112,7 +113,7 @@ export function validateSettingsForm(form: AppSettings): string | null {
     form.adminMessageRetentionDays < 1 ||
     form.adminMessageRetentionDays > 365
   ) {
-    return "Admin message retention days must be an integer between 1 and 365";
+    return "validation.retentionRange";
   }
 
   if (
@@ -120,47 +121,47 @@ export function validateSettingsForm(form: AppSettings): string | null {
     form.cleanupIntervalSeconds < 30 ||
     form.cleanupIntervalSeconds > 86_400
   ) {
-    return "Cleanup interval must be an integer between 30 and 86,400 seconds";
+    return "validation.cleanupRange";
   }
 
   if (!form.maintenanceMessage) {
-    return "Maintenance message is required";
+    return "validation.maintenanceRequired";
   }
 
   if (form.maintenanceMessage.length > 240) {
-    return "Maintenance message must be 240 characters or fewer";
+    return "validation.maintenanceLimit";
   }
 
   if (form.reservedLocalParts.length > 64) {
-    return "Reserved usernames cannot exceed 64 entries";
+    return "validation.reservedLimit";
   }
 
   if (form.reservedLocalParts.some((item) => !localPartPattern.test(item))) {
-    return "Reserved usernames can only contain letters, numbers, dots, underscores, and hyphens";
+    return "validation.reservedCharacters";
   }
 
   return null;
 }
 
-export function validateDomainInput(input: DomainInput): string | null {
+export function validateDomainInput(input: DomainInput): MessageKey | null {
   if (!input.name) {
-    return "Domain name is required";
+    return "validation.domainRequired";
   }
 
   if (!domainPattern.test(input.name)) {
-    return "Enter a valid domain, for example mailbox.one";
+    return "validation.invalidDomain";
   }
 
   return null;
 }
 
-export function validateContactForm(input: { email: string; message: string }): string | null {
+export function validateContactForm(input: { email: string; message: string }): MessageKey | null {
   if (input.email && !emailPattern.test(input.email)) {
-    return "Enter a valid email address or leave it blank.";
+    return "validation.invalidEmail";
   }
 
   if (input.message.length < CONTACT_MESSAGE_MIN_LENGTH) {
-    return "Message must be at least 10 characters.";
+    return "validation.messageLength";
   }
 
   return null;

@@ -1,64 +1,58 @@
+import { useLanguage } from "@/i18n/language-context";
 import { PageLayout } from "@/components/tempmail/PageLayout";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { usePublicSettings } from "@/hooks/use-public-settings";
 
 const sections = [
   {
-    title: "Temporary data",
-    body: "Disposable addresses and inbox messages are temporary. Messages may be refreshed, removed, or become unavailable as domains and inbox sessions change.",
+    title: "public.privateTemporary",
+    body: "public.privateTemporaryBody",
   },
   {
-    title: "No account registration",
-    body: "SwiftBoxies does not require an account. Anyone who knows an address can open a new session and see new mail, so avoid sending sensitive or account recovery information to it.",
+    title: "public.privateAccount",
+    body: "public.privateAccountBody",
   },
   {
-    title: "Clipboard and browser behavior",
-    body: "Copy actions use your browser clipboard permission. Theme and interface preferences may be stored locally in your browser so the app feels consistent when you return.",
+    title: "public.privateClipboard",
+    body: "public.privateClipboardBody",
   },
   {
-    title: "Third-party sites",
-    body: "When you use a temporary address on another website, that website controls its own data practices. Review its terms before submitting any information.",
+    title: "public.privateThirdParty",
+    body: "public.privateThirdPartyBody",
   },
   {
-    title: "Contact and abuse",
-    body: "If you need to report abuse, include the domain, address, timestamp, and a short description so the report can be reviewed more effectively.",
+    title: "public.privateContact",
+    body: "public.privateContactBody",
   },
-];
+] as const;
 
 export function PrivacyPage() {
-  usePageTitle("Privacy - SwiftBoxies");
+  const { t } = useLanguage();
+  usePageTitle(t("public.privacyTitle"));
   const { data: settings } = usePublicSettings();
 
   return (
     <PageLayout>
       <div className="mx-auto w-full">
         <div className="border-b border-border pb-6">
-          <p className="text-sm font-medium text-primary">Privacy</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">Privacy Policy</h1>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            SwiftBoxies is designed for temporary inbox use. This page explains the practical
-            privacy expectations for disposable email addresses.
-          </p>
+          <p className="text-sm font-medium text-primary">{t("common.privacy")}</p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">
+            {t("public.privacyHeading")}
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">{t("public.privacyIntro")}</p>
         </div>
 
         <div className="mt-8 space-y-7">
           <section>
-            <h2 className="text-lg font-semibold text-foreground">Inbox access and retention</h2>
+            <h2 className="text-lg font-semibold text-foreground">{t("public.privateAccess")}</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Your browser stores a credential for each inbox session you open. A new session cannot
-              read older mail. Anyone who knows the address can open a separate session and see mail
-              arriving while their session is active, including verification codes. Deleting your
-              session does not delete the address or its archive. Incoming mail can be stored for
-              admin review even when nobody has an active session. The configured message retention
-              is {settings?.adminMessageRetentionDays ?? 30}
-              days, enforced when cleanup runs. The per-address message limit may remove older
-              messages sooner. Admins can permanently delete addresses and their messages.
+              {t("public.privateArchive", { days: settings?.adminMessageRetentionDays ?? 30 })}
             </p>
           </section>
           {sections.map((section) => (
             <section key={section.title}>
-              <h2 className="text-lg font-semibold text-foreground">{section.title}</h2>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{section.body}</p>
+              <h2 className="text-lg font-semibold text-foreground">{t(section.title)}</h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{t(section.body)}</p>
             </section>
           ))}
         </div>

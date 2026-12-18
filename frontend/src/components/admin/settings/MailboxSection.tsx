@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -6,18 +7,17 @@ import { Textarea } from "@/components/ui/textarea";
 import type { SettingsSectionProps } from "./types";
 
 export function MailboxSection({ settings, setSettings }: SettingsSectionProps) {
+  const { t } = useLanguage();
   return (
     <section className="grid gap-3">
       <div>
-        <h2 className="text-sm font-semibold">Mailbox behavior</h2>
-        <p className="text-xs text-muted-foreground">
-          Defaults for generated inboxes and message limits.
-        </p>
+        <h2 className="text-sm font-semibold">{t("admin.mailboxSettings")}</h2>
+        <p className="text-xs text-muted-foreground">{t("admin.mailboxSettingsHint")}</p>
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
         <div className="grid gap-2">
-          <Label htmlFor="mailbox-expiry">Default inbox session minutes</Label>
+          <Label htmlFor="mailbox-expiry">{t("admin.sessionMinutes")}</Label>
           <Input
             id="mailbox-expiry"
             type="number"
@@ -35,7 +35,7 @@ export function MailboxSection({ settings, setSettings }: SettingsSectionProps) 
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="max-messages">Max mailbox messages</Label>
+          <Label htmlFor="max-messages">{t("admin.messageLimit")}</Label>
           <Input
             id="max-messages"
             type="number"
@@ -53,7 +53,7 @@ export function MailboxSection({ settings, setSettings }: SettingsSectionProps) 
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="random-local-min">Random local part min length</Label>
+          <Label htmlFor="random-local-min">{t("admin.minLength")}</Label>
           <Input
             id="random-local-min"
             type="number"
@@ -68,13 +68,11 @@ export function MailboxSection({ settings, setSettings }: SettingsSectionProps) 
               }))
             }
           />
-          <p className="text-xs text-muted-foreground">
-            Controls generated inbox names like swift8421 or noriq7.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("admin.minLengthHint")}</p>
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="random-local-max">Random local part max length</Label>
+          <Label htmlFor="random-local-max">{t("admin.maxLength")}</Label>
           <Input
             id="random-local-max"
             type="number"
@@ -89,13 +87,11 @@ export function MailboxSection({ settings, setSettings }: SettingsSectionProps) 
               }))
             }
           />
-          <p className="text-xs text-muted-foreground">
-            Keep this at 32 or below for provider-friendly addresses.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("admin.maxLengthHint")}</p>
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="expired-retention-days">Admin message retention days</Label>
+          <Label htmlFor="expired-retention-days">{t("admin.messageRetention")}</Label>
           <Input
             id="expired-retention-days"
             type="number"
@@ -110,13 +106,10 @@ export function MailboxSection({ settings, setSettings }: SettingsSectionProps) 
               }))
             }
           />
-          <p className="text-xs text-muted-foreground">
-            Messages are retained for admin review for up to this many days, subject to mailbox
-            quota.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("admin.messageRetentionHint")}</p>
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="cleanup-interval">Cleanup interval (seconds)</Label>
+          <Label htmlFor="cleanup-interval">{t("admin.cleanupInterval")}</Label>
           <Input
             id="cleanup-interval"
             type="number"
@@ -135,7 +128,7 @@ export function MailboxSection({ settings, setSettings }: SettingsSectionProps) 
       </div>
 
       <div className="flex items-center justify-between gap-4 rounded-md border border-border px-3 py-2.5">
-        <Label htmlFor="automatic-cleanup">Automatic cleanup</Label>
+        <Label htmlFor="automatic-cleanup">{t("admin.automaticCleanup")}</Label>
         <Switch
           id="automatic-cleanup"
           checked={settings.automaticCleanupEnabled}
@@ -146,7 +139,7 @@ export function MailboxSection({ settings, setSettings }: SettingsSectionProps) 
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="reserved-local-parts">Reserved usernames</Label>
+        <Label htmlFor="reserved-local-parts">{t("admin.reservedNames")}</Label>
         <Textarea
           id="reserved-local-parts"
           rows={4}
@@ -160,18 +153,13 @@ export function MailboxSection({ settings, setSettings }: SettingsSectionProps) 
             }))
           }
         />
-        <p className="text-xs text-muted-foreground">
-          One username per line. Public visitors cannot create these inboxes; only signed-in admins
-          can. Matching is exact and case-insensitive.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("admin.reservedHint")}</p>
       </div>
 
       <div className="flex items-center justify-between gap-4 rounded-md border border-border px-3 py-2.5">
         <div>
-          <Label htmlFor="allow-public-mailbox">Public mailbox creation</Label>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Allow visitors to generate temporary inboxes.
-          </p>
+          <Label htmlFor="allow-public-mailbox">{t("admin.creation")}</Label>
+          <p className="mt-1 text-xs text-muted-foreground">{t("admin.creationHint")}</p>
         </div>
         <Switch
           id="allow-public-mailbox"

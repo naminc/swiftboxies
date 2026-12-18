@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import {
   AlertTriangle,
   Database,
@@ -12,11 +13,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
+import { LanguagePicker } from "@/components/feedback/LanguagePicker";
 import { useAdminAuth } from "@/hooks/use-admin-auth-hook";
 import { getSettings } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 
 export function AdminLayout() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { isLoggingOut, logout, user } = useAdminAuth();
   const settingsQuery = useQuery({
@@ -40,16 +43,17 @@ export function AdminLayout() {
               <Shield className="h-4 w-4" />
             </span>
             <div>
-              <div className="text-sm font-semibold leading-none">SwiftBoxies Admin</div>
-              <div className="mt-1 text-xs text-muted-foreground">Operations console</div>
+              <div className="text-sm font-semibold leading-none">{t("admin.brand")}</div>
+              <div className="mt-1 text-xs text-muted-foreground">{t("admin.console")}</div>
             </div>
           </Link>
 
           <div className="flex flex-wrap items-center justify-end gap-2">
+            <LanguagePicker />
             {isMaintenanceMode && (
               <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-xs font-medium text-amber-800 dark:text-amber-300">
                 <AlertTriangle className="h-3.5 w-3.5" />
-                Maintenance
+                {t("admin.maintenance")}
               </span>
             )}
             {user?.email && (
@@ -60,7 +64,7 @@ export function AdminLayout() {
             <Button asChild variant="ghost" size="sm">
               <Link to="/">
                 <Home className="h-4 w-4" />
-                Public
+                {t("admin.public")}
               </Link>
             </Button>
             <Button
@@ -70,7 +74,7 @@ export function AdminLayout() {
               disabled={isLoggingOut}
             >
               <LogOut className="h-4 w-4" />
-              {isLoggingOut ? "Logging out..." : "Logout"}
+              {isLoggingOut ? t("admin.loggingOut") : t("admin.logout")}
             </Button>
           </div>
         </div>
@@ -90,7 +94,7 @@ export function AdminLayout() {
               }
             >
               <Database className="h-4 w-4" />
-              Domains
+              {t("common.domains")}
             </NavLink>
             <NavLink
               to="/admin/mailboxes"
@@ -103,7 +107,7 @@ export function AdminLayout() {
               }
             >
               <Mail className="h-4 w-4" />
-              Mailboxes
+              {t("admin.mailboxes")}
             </NavLink>
             <NavLink
               to="/admin/abuse"
@@ -116,7 +120,7 @@ export function AdminLayout() {
               }
             >
               <AlertTriangle className="h-4 w-4" />
-              Abuse
+              {t("admin.abuse")}
             </NavLink>
             <NavLink
               to="/admin/settings"
@@ -129,7 +133,7 @@ export function AdminLayout() {
               }
             >
               <Settings className="h-4 w-4" />
-              Settings
+              {t("admin.settings")}
             </NavLink>
             <NavLink
               to="/admin/operations"
@@ -142,7 +146,7 @@ export function AdminLayout() {
               }
             >
               <Wrench className="h-4 w-4" />
-              Operations
+              {t("admin.operations")}
             </NavLink>
           </nav>
         </aside>

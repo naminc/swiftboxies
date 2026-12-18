@@ -1,58 +1,56 @@
+import { useLanguage } from "@/i18n/language-context";
 import { PageLayout } from "@/components/tempmail/PageLayout";
 import { usePageTitle } from "@/hooks/use-page-title";
 
 const sections = [
   {
-    title: "Use of Service",
-    body: "SwiftBoxies provides shared temporary inboxes for convenience and testing. Do not use the service for spam, fraud, abuse, harassment, or activity that violates applicable laws.",
+    title: "public.termsUse",
+    body: "public.termsUseBody",
   },
   {
-    title: "Temporary Inbox Data",
-    body: "Messages shown in the app are temporary and may be removed, refreshed, or become unavailable at any time. Do not rely on temporary addresses for important accounts, recovery emails, financial notices, or long-term records.",
+    title: "public.termsData",
+    body: "public.termsDataBody",
   },
   {
-    title: "No Sensitive Information",
-    body: "Avoid receiving passwords, private documents, payment details, medical information, or other sensitive content through a disposable inbox. Anyone with access to an address may be able to view incoming messages.",
+    title: "public.termsSensitive",
+    body: "public.termsSensitiveBody",
   },
   {
-    title: "Availability",
-    body: "The service is provided as is, without a guarantee that every address, domain, message, or feature will always be available. Features may change as the app evolves.",
+    title: "public.termsAvailability",
+    body: "public.termsAvailabilityBody",
   },
   {
-    title: "User Responsibility",
-    body: "You are responsible for how you use generated addresses and inbox content. If a website or platform does not allow disposable email addresses, respect its rules.",
+    title: "public.termsResponsibility",
+    body: "public.termsResponsibilityBody",
   },
-];
+] as const;
 
 export function TermsPage() {
-  usePageTitle("Terms - SwiftBoxies");
+  const { t } = useLanguage();
+  usePageTitle(t("public.termsTitle"));
 
   return (
     <PageLayout>
       <div className="mx-auto w-full">
         <div className="border-b border-border pb-6">
-          <p className="text-sm font-medium text-primary">Terms</p>
+          <p className="text-sm font-medium text-primary">{t("common.terms")}</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">
-            Terms of Service
+            {t("public.termsHeading")}
           </h1>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            These terms describe the basic rules for using SwiftBoxies. By using the app, you agree
-            to use it responsibly and only for lawful purposes.
-          </p>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">{t("public.termsIntro")}</p>
         </div>
 
         <div className="mt-8 space-y-7">
           {sections.map((section) => (
             <section key={section.title}>
-              <h2 className="text-lg font-semibold text-foreground">{section.title}</h2>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{section.body}</p>
+              <h2 className="text-lg font-semibold text-foreground">{t(section.title)}</h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{t(section.body)}</p>
             </section>
           ))}
         </div>
 
         <div className="mt-10 rounded-md border border-border bg-card p-4 text-sm leading-6 text-muted-foreground">
-          Questions about these terms can be handled through the support or contact channel provided
-          with the deployed service.
+          {t("public.termsContact")}
         </div>
       </div>
     </PageLayout>

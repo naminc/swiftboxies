@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -5,18 +6,17 @@ import { Textarea } from "@/components/ui/textarea";
 import type { SettingsSectionProps } from "./types";
 
 export function IdentitySection({ settings, setSettings }: SettingsSectionProps) {
+  const { t } = useLanguage();
   return (
     <section className="grid gap-3">
       <div>
-        <h2 className="text-sm font-semibold">Public identity</h2>
-        <p className="text-xs text-muted-foreground">
-          Branding and metadata shown on the public site and in search results.
-        </p>
+        <h2 className="text-sm font-semibold">{t("admin.publicIdentity")}</h2>
+        <p className="text-xs text-muted-foreground">{t("admin.branding")}</p>
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
         <div className="grid gap-2">
-          <Label htmlFor="site-name">Site name</Label>
+          <Label htmlFor="site-name">{t("admin.siteName")}</Label>
           <Input
             id="site-name"
             value={settings.siteName}
@@ -27,7 +27,7 @@ export function IdentitySection({ settings, setSettings }: SettingsSectionProps)
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="support-email">Support email</Label>
+          <Label htmlFor="support-email">{t("admin.supportEmail")}</Label>
           <Input
             id="support-email"
             type="email"
@@ -40,7 +40,7 @@ export function IdentitySection({ settings, setSettings }: SettingsSectionProps)
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="site-title">Site title</Label>
+          <Label htmlFor="site-title">{t("admin.siteTitle")}</Label>
           <Input
             id="site-title"
             value={settings.siteTitle}
@@ -51,13 +51,12 @@ export function IdentitySection({ settings, setSettings }: SettingsSectionProps)
             }
           />
           <p className="text-xs text-muted-foreground">
-            Browser tab title, e.g. &quot;SwiftBoxies - Free Temporary Email&quot;.{" "}
-            {settings.siteTitle.trim().length}/120
+            {t("admin.siteTitleHint")} {settings.siteTitle.trim().length}/120
           </p>
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="meta-author">Meta author</Label>
+          <Label htmlFor="meta-author">{t("admin.metaAuthor")}</Label>
           <Input
             id="meta-author"
             value={settings.metaAuthor}
@@ -68,12 +67,12 @@ export function IdentitySection({ settings, setSettings }: SettingsSectionProps)
             }
           />
           <p className="text-xs text-muted-foreground">
-            Shown in the footer as &quot;Developed by&quot;. {settings.metaAuthor.trim().length}/80
+            {t("admin.metaAuthorHint")} {settings.metaAuthor.trim().length}/80
           </p>
         </div>
 
         <div className="grid gap-2 md:col-span-2">
-          <Label htmlFor="developer-url">Developer URL</Label>
+          <Label htmlFor="developer-url">{t("admin.developerUrl")}</Label>
           <Input
             id="developer-url"
             type="url"
@@ -85,15 +84,12 @@ export function IdentitySection({ settings, setSettings }: SettingsSectionProps)
               setSettings((prev) => ({ ...prev, developerUrl: event.target.value }))
             }
           />
-          <p className="text-xs text-muted-foreground">
-            Makes the developer name in the public footer clickable. Leave blank to disable the
-            link.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("admin.developerHint")}</p>
         </div>
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="hero-heading">Home hero heading</Label>
+        <Label htmlFor="hero-heading">{t("admin.heroHeading")}</Label>
         <Input
           id="hero-heading"
           value={settings.heroHeading}
@@ -104,13 +100,12 @@ export function IdentitySection({ settings, setSettings }: SettingsSectionProps)
           }
         />
         <p className="text-xs text-muted-foreground">
-          Large heading on the Home page, e.g. &quot;Free Temporary Email&quot;.{" "}
-          {settings.heroHeading.trim().length}/120
+          {t("admin.heroHeadingHint")} {settings.heroHeading.trim().length}/120
         </p>
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="hero-subheading">Home hero subheading</Label>
+        <Label htmlFor="hero-subheading">{t("admin.heroSubheading")}</Label>
         <Input
           id="hero-subheading"
           value={settings.heroSubheading}
@@ -121,12 +116,12 @@ export function IdentitySection({ settings, setSettings }: SettingsSectionProps)
           }
         />
         <p className="text-xs text-muted-foreground">
-          Line under the hero heading. {settings.heroSubheading.trim().length}/180
+          {t("admin.heroSubheadingHint")} {settings.heroSubheading.trim().length}/180
         </p>
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="meta-keywords">Meta keywords</Label>
+        <Label htmlFor="meta-keywords">{t("admin.metaKeywords")}</Label>
         <Input
           id="meta-keywords"
           value={settings.metaKeywords}
@@ -137,12 +132,12 @@ export function IdentitySection({ settings, setSettings }: SettingsSectionProps)
           }
         />
         <p className="text-xs text-muted-foreground">
-          Comma-separated keywords for SEO. {settings.metaKeywords.trim().length}/300
+          {t("admin.metaKeywordsHint")} {settings.metaKeywords.trim().length}/300
         </p>
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="meta-description">Meta description</Label>
+        <Label htmlFor="meta-description">{t("admin.metaDescription")}</Label>
         <Textarea
           id="meta-description"
           value={settings.metaDescription}
@@ -153,7 +148,7 @@ export function IdentitySection({ settings, setSettings }: SettingsSectionProps)
           }
         />
         <p className="text-xs text-muted-foreground">
-          Used in the search result snippet. {settings.metaDescription.trim().length}/300
+          {t("admin.metaDescriptionHint")} {settings.metaDescription.trim().length}/300
         </p>
       </div>
     </section>

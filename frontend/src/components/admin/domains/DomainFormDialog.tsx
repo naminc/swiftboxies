@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import type { Dispatch, SetStateAction } from "react";
 
 import { StatusMessage } from "@/components/feedback/StatusMessage";
@@ -36,14 +37,13 @@ export function DomainFormDialog({
   isSubmitting,
   onSubmit,
 }: DomainFormDialogProps) {
+  const { t } = useLanguage();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEditing ? "Edit domain" : "Add domain"}</DialogTitle>
-          <DialogDescription>
-            Domain changes affect the addresses users can generate.
-          </DialogDescription>
+          <DialogTitle>{isEditing ? t("admin.editDomain") : t("admin.addDomain")}</DialogTitle>
+          <DialogDescription>{t("admin.domainChanges")}</DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4">
@@ -54,7 +54,7 @@ export function DomainFormDialog({
           )}
 
           <div className="grid gap-2">
-            <Label htmlFor="domain-name">Domain</Label>
+            <Label htmlFor="domain-name">{t("common.domain")}</Label>
             <Input
               id="domain-name"
               value={form.name}
@@ -64,19 +64,19 @@ export function DomainFormDialog({
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="domain-label">Label</Label>
+            <Label htmlFor="domain-label">{t("common.label")}</Label>
             <Input
               id="domain-label"
               value={form.label}
-              placeholder="Popular"
+              placeholder={t("admin.popular")}
               onChange={(event) => setForm((prev) => ({ ...prev, label: event.target.value }))}
             />
           </div>
 
           <div className="flex items-center justify-between gap-4 rounded-md border border-border px-3 py-3">
             <div>
-              <Label htmlFor="domain-active">Active</Label>
-              <p className="mt-1 text-xs text-muted-foreground">Show this domain to users.</p>
+              <Label htmlFor="domain-active">{t("common.active")}</Label>
+              <p className="mt-1 text-xs text-muted-foreground">{t("admin.domainShow")}</p>
             </div>
             <Switch
               id="domain-active"
@@ -87,10 +87,8 @@ export function DomainFormDialog({
 
           <div className="flex items-center justify-between gap-4 rounded-md border border-border px-3 py-3">
             <div>
-              <Label htmlFor="domain-default">Default</Label>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Use as the first selected domain.
-              </p>
+              <Label htmlFor="domain-default">{t("common.default")}</Label>
+              <p className="mt-1 text-xs text-muted-foreground">{t("admin.domainFirst")}</p>
             </div>
             <Switch
               id="domain-default"
@@ -102,10 +100,10 @@ export function DomainFormDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button onClick={onSubmit} disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save"}
+            {isSubmitting ? t("common.saving") : t("common.save")}
           </Button>
         </DialogFooter>
       </DialogContent>

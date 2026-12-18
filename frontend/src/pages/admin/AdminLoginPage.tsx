@@ -1,14 +1,17 @@
+import { useLanguage } from "@/i18n/language-context";
 import { Navigate } from "react-router-dom";
 import { Shield } from "lucide-react";
 
 import { StatusMessage } from "@/components/feedback/StatusMessage";
+import { LanguagePicker } from "@/components/feedback/LanguagePicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAdminLogin } from "@/hooks/use-admin-login";
 import { usePageTitle } from "@/hooks/use-page-title";
 
 export function AdminLoginPage() {
-  usePageTitle("Admin Login - SwiftBoxies");
+  const { t } = useLanguage();
+  usePageTitle(t("admin.loginTitle"));
 
   const {
     email,
@@ -38,9 +41,13 @@ export function AdminLoginPage() {
             <Shield className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-lg font-semibold leading-none">Admin Login</h1>
-            <p className="mt-1 text-sm text-muted-foreground">SwiftBoxies operations console</p>
+            <h1 className="text-lg font-semibold leading-none">{t("admin.loginHeading")}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t("admin.consoleFull")}</p>
           </div>
+        </div>
+
+        <div className="mt-4">
+          <LanguagePicker />
         </div>
 
         {error && (
@@ -52,12 +59,12 @@ export function AdminLoginPage() {
         <div className="mt-5 grid gap-4">
           <div>
             <label htmlFor="admin-email" className="text-sm font-medium text-foreground">
-              Email
+              {t("common.email")}
             </label>
             <Input
               id="admin-email"
               type="email"
-              placeholder="Email address"
+              placeholder={t("admin.emailAddress")}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="username"
@@ -68,12 +75,12 @@ export function AdminLoginPage() {
 
           <div>
             <label htmlFor="admin-password" className="text-sm font-medium text-foreground">
-              Password
+              {t("admin.password")}
             </label>
             <Input
               id="admin-password"
               type="password"
-              placeholder="Password"
+              placeholder={t("admin.password")}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               autoComplete="current-password"
@@ -84,7 +91,7 @@ export function AdminLoginPage() {
         </div>
 
         <Button type="submit" className="mt-5 w-full" disabled={isLoading || isLoggingIn}>
-          {isLoggingIn ? "Logging in..." : "Login"}
+          {isLoggingIn ? t("admin.loggingIn") : t("admin.login")}
         </Button>
       </form>
     </div>

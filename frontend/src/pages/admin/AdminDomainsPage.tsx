@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import { Edit2, Plus, RefreshCw, Trash2 } from "lucide-react";
 
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
@@ -19,7 +20,8 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import { formatDate } from "@/lib/date";
 
 export function AdminDomainsPage() {
-  usePageTitle("Admin Domains - SwiftBoxies");
+  const { locale, t } = useLanguage();
+  usePageTitle(t("admin.domainsTitle"));
 
   const {
     domains,
@@ -45,8 +47,8 @@ export function AdminDomainsPage() {
   return (
     <div className="min-w-0 space-y-3">
       <AdminPageHeader
-        title="Domains"
-        description="Manage the domains available for temporary inbox creation."
+        title={t("common.domains")}
+        description={t("admin.domainsIntro")}
         actions={
           <>
             <Button
@@ -56,11 +58,11 @@ export function AdminDomainsPage() {
               disabled={isFetching}
             >
               <RefreshCw className="h-4 w-4" />
-              Refresh
+              {t("common.refresh")}
             </Button>
             <Button size="sm" onClick={openCreateDialog}>
               <Plus className="h-4 w-4" />
-              Add domain
+              {t("admin.addDomain")}
             </Button>
           </>
         }
@@ -68,11 +70,11 @@ export function AdminDomainsPage() {
 
       <AdminStatCards
         items={[
-          { label: "Total domains", value: stats.total },
-          { label: "Active domains", value: stats.active },
+          { label: t("admin.totalDomains"), value: stats.total },
+          { label: t("public.activeDomains"), value: stats.active },
           {
-            label: "Default domain",
-            value: stats.defaultDomain,
+            label: t("public.defaultDomain"),
+            value: stats.defaultDomain ?? t("common.none"),
             className: "mt-0.5 truncate font-mono text-base font-semibold",
           },
         ]}
@@ -83,29 +85,27 @@ export function AdminDomainsPage() {
       <div className="overflow-hidden rounded-md border border-border bg-card">
         {isLoading ? (
           <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-            Loading domains...
+            {t("inbox.loadingDomains")}
           </div>
         ) : domains.length === 0 ? (
           <div className="px-4 py-8 text-center">
-            <div className="text-sm font-medium text-foreground">No domains yet</div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Add the first domain to start creating inboxes.
-            </p>
+            <div className="text-sm font-medium text-foreground">{t("admin.noDomains")}</div>
+            <p className="mt-1 text-sm text-muted-foreground">{t("admin.addFirst")}</p>
             <Button size="sm" className="mt-3" onClick={openCreateDialog}>
               <Plus className="h-4 w-4" />
-              Add domain
+              {t("admin.addDomain")}
             </Button>
           </div>
         ) : (
           <Table className="text-xs">
             <TableHeader>
               <TableRow>
-                <TableHead className="h-8">Domain</TableHead>
-                <TableHead className="h-8">Label</TableHead>
-                <TableHead className="h-8">Status</TableHead>
-                <TableHead className="h-8">Default</TableHead>
-                <TableHead className="h-8">Created</TableHead>
-                <TableHead className="h-8 w-[96px] text-right">Actions</TableHead>
+                <TableHead className="h-8">{t("common.domain")}</TableHead>
+                <TableHead className="h-8">{t("common.label")}</TableHead>
+                <TableHead className="h-8">{t("common.status")}</TableHead>
+                <TableHead className="h-8">{t("common.default")}</TableHead>
+                <TableHead className="h-8">{t("common.created")}</TableHead>
+                <TableHead className="h-8 w-[96px] text-right">{t("common.actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -126,12 +126,14 @@ export function AdminDomainsPage() {
                           : "border-muted bg-muted text-muted-foreground"
                       }
                     >
-                      {domain.isActive ? "Active" : "Disabled"}
+                      {domain.isActive ? t("common.active") : t("common.disabled")}
                     </Badge>
                   </TableCell>
-                  <TableCell className="py-1.5">{domain.isDefault ? "Yes" : "No"}</TableCell>
+                  <TableCell className="py-1.5">
+                    {domain.isDefault ? t("common.yes") : t("common.no")}
+                  </TableCell>
                   <TableCell className="py-1.5 text-muted-foreground">
-                    {formatDate(domain.createdAt)}
+                    {formatDate(domain.createdAt, locale)}
                   </TableCell>
                   <TableCell className="py-1.5">
                     <div className="flex justify-end gap-1">
@@ -139,7 +141,7 @@ export function AdminDomainsPage() {
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7"
-                        aria-label={`Edit ${domain.name}`}
+                        aria-label={t("admin.editNamed", { name: domain.name })}
                         onClick={() => openEditDialog(domain)}
                       >
                         <Edit2 className="h-3.5 w-3.5" />
@@ -148,7 +150,7 @@ export function AdminDomainsPage() {
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7"
-                        aria-label={`Delete ${domain.name}`}
+                        aria-label={t("admin.deleteNamed", { name: domain.name })}
                         onClick={() => void handleDelete(domain)}
                         disabled={isDeleting}
                       >

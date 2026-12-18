@@ -1,3 +1,5 @@
+import type { MessageKey } from "@/i18n/messages";
+import { useLanguage } from "@/i18n/language-context";
 import { FormEvent, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -15,13 +17,14 @@ import { SITE_DEFAULTS } from "@/lib/site-defaults";
 import { validateContactForm } from "@/lib/validation";
 
 export function ContactPage() {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const { data: publicSettings } = usePublicSettings();
   const siteName = publicSettings?.siteName || SITE_DEFAULTS.siteName;
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
+  const [success, setSuccess] = useState<MessageKey | null>(null);
   const createAbuseReportMutation = useMutation({
     mutationFn: createAbuseReport,
     onSuccess: () => {
@@ -31,7 +34,7 @@ export function ContactPage() {
     },
   });
 
-  usePageTitle(`Contact - ${siteName}`);
+  usePageTitle(`${t("common.contact")} - ${siteName}`);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -59,9 +62,9 @@ export function ContactPage() {
       });
 
       setMessage("");
-      setSuccess("Thanks. Your report has been submitted.");
+      setSuccess("public.contactSuccess");
     } catch (nextError) {
-      setError(errorMessage(nextError, "Could not submit your report."));
+      setError(errorMessage(nextError, "public.contactError"));
     }
   };
 
@@ -69,14 +72,11 @@ export function ContactPage() {
     <PageLayout>
       <div className="mx-auto w-full">
         <div className="border-b border-border pb-6">
-          <p className="text-sm font-medium text-primary">Contact</p>
+          <p className="text-sm font-medium text-primary">{t("common.contact")}</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">
-            Contact and Abuse Reports
+            {t("public.contactHeading")}
           </h1>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Send a support note or report misuse. For abuse reports, include the address, domain,
-            timestamp, and any relevant context.
-          </p>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">{t("public.contactIntro")}</p>
         </div>
 
         <form
@@ -85,19 +85,19 @@ export function ContactPage() {
         >
           {error && (
             <StatusMessage tone="error" className="px-3 py-2">
-              {error}
+              {t(error)}
             </StatusMessage>
           )}
 
           {success && (
             <StatusMessage tone="success" className="px-3 py-2">
-              {success}
+              {t(success)}
             </StatusMessage>
           )}
 
           <div>
             <label htmlFor="email" className="text-sm font-medium text-foreground">
-              Email optional
+              {t("public.emailOptional")}
             </label>
             <Input
               id="email"
@@ -111,24 +111,24 @@ export function ContactPage() {
 
           <div>
             <label htmlFor="message" className="text-sm font-medium text-foreground">
-              Message
+              {t("common.message")}
             </label>
             <Textarea
               id="message"
               rows={7}
               value={message}
               onChange={(event) => setMessage(event.target.value)}
-              placeholder="Describe what happened..."
+              placeholder={t("public.contactPlaceholder")}
               className="mt-2 resize-none"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" disabled={createAbuseReportMutation.isPending}>
-              {createAbuseReportMutation.isPending ? "Submitting..." : "Submit"}
+              {createAbuseReportMutation.isPending ? t("public.submitting") : t("public.submit")}
             </Button>
             <p className="text-sm text-muted-foreground">
-              Reports are reviewed by the {siteName} operations team.
+              {t("public.contactReview", { site: siteName })}
             </p>
           </div>
         </form>

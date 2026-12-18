@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import { ArrowLeft } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -35,6 +36,7 @@ export function MailboxMessagesDialog({
   isLoading,
   onClose,
 }: MailboxMessagesDialogProps) {
+  const { locale, t } = useLanguage();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("text");
   const [showImages, setShowImages] = useState(false);
@@ -65,19 +67,19 @@ export function MailboxMessagesDialog({
               <button
                 type="button"
                 onClick={backToList}
-                aria-label="Back to messages"
-                title="Back to messages"
+                aria-label={t("admin.backToMessages")}
+                title={t("admin.backToMessages")}
                 className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border hover:bg-accent"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
             )}
             <DialogTitle className="min-w-0 truncate text-base">
-              {selected ? "Message details" : "Mailbox messages"}
+              {selected ? t("admin.messageDetails") : t("admin.mailboxMessages")}
             </DialogTitle>
           </div>
           <DialogDescription className="break-all">
-            {mailbox?.address ?? "Selected mailbox"}
+            {mailbox?.address ?? t("admin.selectedMailbox")}
           </DialogDescription>
         </DialogHeader>
 
@@ -93,13 +95,15 @@ export function MailboxMessagesDialog({
               <div className="shrink-0 border-b border-border p-4">
                 <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
                   <h3 className="min-w-0 flex-1 break-words text-sm font-semibold">
-                    {selected.subject?.trim() || "(No subject)"}
+                    {selected.subject?.trim() || t("common.noSubject")}
                   </h3>
-                  <Badge variant="outline">{selected.isRead ? "Read" : "Unread"}</Badge>
+                  <Badge variant="outline">
+                    {selected.isRead ? t("common.read") : t("common.unread")}
+                  </Badge>
                 </div>
                 <dl className="mt-3 grid gap-1.5 text-xs">
                   <div className="flex gap-2">
-                    <dt className="w-12 shrink-0 text-muted-foreground">From</dt>
+                    <dt className="w-12 shrink-0 text-muted-foreground">{t("common.from")}</dt>
                     <dd className="min-w-0 break-all">
                       {selected.fromName?.trim() && (
                         <span className="mr-1 font-medium break-words">{selected.fromName}</span>
@@ -108,12 +112,12 @@ export function MailboxMessagesDialog({
                     </dd>
                   </div>
                   <div className="flex gap-2">
-                    <dt className="w-12 shrink-0 text-muted-foreground">To</dt>
+                    <dt className="w-12 shrink-0 text-muted-foreground">{t("common.to")}</dt>
                     <dd className="min-w-0 break-all">{mailbox?.address}</dd>
                   </div>
                   <div className="flex gap-2">
-                    <dt className="w-12 shrink-0 text-muted-foreground">Time</dt>
-                    <dd>{formatDateTime(selected.receivedAt)}</dd>
+                    <dt className="w-12 shrink-0 text-muted-foreground">{t("common.time")}</dt>
+                    <dd>{formatDateTime(selected.receivedAt, locale)}</dd>
                   </div>
                 </dl>
                 <div className="mt-3 inline-flex overflow-hidden rounded-md border border-border text-xs">
@@ -131,7 +135,7 @@ export function MailboxMessagesDialog({
                           : "text-muted-foreground hover:text-foreground",
                       )}
                     >
-                      {mode}
+                      {mode === "html" ? "HTML" : t("inbox.text")}
                     </button>
                   ))}
                 </div>
@@ -141,13 +145,13 @@ export function MailboxMessagesDialog({
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
                   {!showImages && sanitized.blockedImageCount > 0 && (
                     <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
-                      <span>Remote images are blocked for privacy.</span>
+                      <span>{t("common.remoteImages")}</span>
                       <button
                         type="button"
                         onClick={() => setShowImages(true)}
                         className="font-medium text-primary hover:underline"
                       >
-                        Show images
+                        {t("common.showImages")}
                       </button>
                     </div>
                   )}
@@ -155,17 +159,17 @@ export function MailboxMessagesDialog({
                 </div>
               ) : (
                 <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 text-sm leading-6 break-all whitespace-pre-wrap">
-                  {readableMessageBody(selected) || "(No readable body)"}
+                  {readableMessageBody(selected) || t("common.noBody")}
                 </div>
               )}
             </div>
           ) : isLoading ? (
             <div className="px-4 py-10 text-center text-sm text-muted-foreground">
-              Loading messages...
+              {t("admin.loadingMessages")}
             </div>
           ) : messages.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-muted-foreground">
-              This mailbox has no messages.
+              {t("admin.noMailboxMessages")}
             </div>
           ) : (
             <div className="min-h-0 overflow-y-auto">
@@ -179,7 +183,7 @@ export function MailboxMessagesDialog({
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium">
-                        {message.subject ?? "(No subject)"}
+                        {message.subject ?? t("common.noSubject")}
                       </div>
                       <div className="mt-1 truncate font-mono text-xs text-muted-foreground">
                         {message.fromName
@@ -188,14 +192,16 @@ export function MailboxMessagesDialog({
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <Badge variant="outline">{message.isRead ? "Read" : "Unread"}</Badge>
+                      <Badge variant="outline">
+                        {message.isRead ? t("common.read") : t("common.unread")}
+                      </Badge>
                       <span className="text-xs text-muted-foreground">
-                        {formatDateTime(message.receivedAt)}
+                        {formatDateTime(message.receivedAt, locale)}
                       </span>
                     </div>
                   </div>
                   <p className="mt-2 line-clamp-2 text-sm leading-6 break-words text-muted-foreground">
-                    {readableMessageBody(message) || "(No readable body)"}
+                    {readableMessageBody(message) || t("common.noBody")}
                   </p>
                 </button>
               ))}

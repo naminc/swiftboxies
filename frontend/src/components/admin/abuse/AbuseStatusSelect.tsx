@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import type { AbuseReportStatus } from "@/types/abuse";
 
 type AbuseStatusSelectProps = {
@@ -13,6 +14,7 @@ export function AbuseStatusSelect({
   disabled,
   className,
 }: AbuseStatusSelectProps) {
+  const { t } = useLanguage();
   return (
     <select
       value={value}
@@ -20,9 +22,9 @@ export function AbuseStatusSelect({
       disabled={disabled}
       className={className}
     >
-      <option value="new">New</option>
-      <option value="reviewed">Reviewed</option>
-      <option value="resolved">Resolved</option>
+      <option value="new">{t("admin.abuseNew")}</option>
+      <option value="reviewed">{t("admin.abuseReviewed")}</option>
+      <option value="resolved">{t("admin.abuseResolved")}</option>
     </select>
   );
 }

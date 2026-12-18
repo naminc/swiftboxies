@@ -1,3 +1,5 @@
+import type { MessageKey } from "@/i18n/messages";
+import { useLanguage } from "@/i18n/language-context";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
@@ -42,9 +44,10 @@ function toInput(form: DomainFormState): DomainInput {
 }
 
 export function useAdminDomains() {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
-  const [error, setError] = useState<string | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
+  const [formError, setFormError] = useState<MessageKey | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingDomain, setEditingDomain] = useState<Domain | null>(null);
   const [form, setForm] = useState<DomainFormState>(emptyDomainForm);
@@ -86,11 +89,11 @@ export function useAdminDomains() {
   const domains = domainsQuery.data ?? EMPTY_DOMAINS;
   const pageError =
     error ??
-    (domainsQuery.isError ? errorMessage(domainsQuery.error, "Could not load domains") : null);
+    (domainsQuery.isError ? errorMessage(domainsQuery.error, "common.errorDomains") : null);
 
   const stats = useMemo(() => {
     const active = domains.filter((domain) => domain.isActive).length;
-    const defaultDomain = domains.find((domain) => domain.isDefault)?.name ?? "None";
+    const defaultDomain = domains.find((domain) => domain.isDefault)?.name;
 
     return {
       total: domains.length,
@@ -133,14 +136,12 @@ export function useAdminDomains() {
 
       setIsDialogOpen(false);
     } catch (nextError) {
-      setFormError(errorMessage(nextError, "Could not save domain"));
+      setFormError(errorMessage(nextError, "notice.saveDomain"));
     }
   };
 
   const handleDelete = async (domain: Domain) => {
-    const confirmed = window.confirm(
-      `Delete ${domain.name}? This will only work if no mailboxes are using this domain.`,
-    );
+    const confirmed = window.confirm(t("notice.confirmDomain", { name: domain.name }));
 
     if (!confirmed) return;
 
@@ -149,7 +150,7 @@ export function useAdminDomains() {
     try {
       await deleteDomainMutation.mutateAsync(domain.id);
     } catch (nextError) {
-      setError(errorMessage(nextError, "Could not delete domain"));
+      setError(errorMessage(nextError, "notice.removeDomain"));
     }
   };
 
@@ -160,11 +161,11 @@ export function useAdminDomains() {
     refetch: domainsQuery.refetch,
     isSubmitting: createDomainMutation.isPending || updateDomainMutation.isPending,
     isDeleting: deleteDomainMutation.isPending,
-    pageError,
+    pageError: pageError ? t(pageError) : null,
     stats,
     form,
     setForm,
-    formError,
+    formError: formError ? t(formError) : null,
     isDialogOpen,
     setIsDialogOpen,
     isEditing: Boolean(editingDomain),

@@ -1,3 +1,5 @@
+import type { MessageKey } from "@/i18n/messages";
+import { useLanguage } from "@/i18n/language-context";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -33,8 +35,9 @@ export function previewMessage(value: string) {
 }
 
 export function useAdminAbuse(table: { params: ListAbuseReportsParams }) {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
   const [selectedReportSummary, setSelectedReportSummary] = useState<AbuseReport | null>(null);
 
   const reportsQuery = useQuery({
@@ -70,12 +73,9 @@ export function useAdminAbuse(table: { params: ListAbuseReportsParams }) {
   const reports = reportsQuery.data ?? EMPTY_REPORTS;
   const selectedReport = reportQuery.data ?? selectedReportSummary;
   const pageError =
-    error ??
-    (reportsQuery.isError
-      ? errorMessage(reportsQuery.error, "Could not load abuse reports")
-      : null);
+    error ?? (reportsQuery.isError ? errorMessage(reportsQuery.error, "notice.loadReports") : null);
   const reportError = reportQuery.isError
-    ? errorMessage(reportQuery.error, "Could not load abuse report")
+    ? errorMessage(reportQuery.error, "notice.loadReport")
     : null;
 
   const openReport = (report: AbuseReport) => {
@@ -92,12 +92,12 @@ export function useAdminAbuse(table: { params: ListAbuseReportsParams }) {
     try {
       await updateStatusMutation.mutateAsync({ id: report.id, status });
     } catch (nextError) {
-      setError(errorMessage(nextError, "Could not update status"));
+      setError(errorMessage(nextError, "notice.updateReport"));
     }
   };
 
   const handleDelete = async (report: AbuseReport) => {
-    const confirmed = window.confirm(`Delete abuse report #${report.id}?`);
+    const confirmed = window.confirm(t("notice.confirmReport", { id: String(report.id) }));
 
     if (!confirmed) return;
 
@@ -110,7 +110,7 @@ export function useAdminAbuse(table: { params: ListAbuseReportsParams }) {
         setSelectedReportSummary(null);
       }
     } catch (nextError) {
-      setError(errorMessage(nextError, "Could not delete abuse report"));
+      setError(errorMessage(nextError, "notice.removeReport"));
     }
   };
 
@@ -119,12 +119,12 @@ export function useAdminAbuse(table: { params: ListAbuseReportsParams }) {
     isLoading: reportsQuery.isPending,
     isFetching: reportsQuery.isFetching,
     refetch: reportsQuery.refetch,
-    pageError,
+    pageError: pageError ? t(pageError) : null,
     totalPages: reports.meta.totalPages || 1,
     selectedReport,
     isReportOpen: Boolean(selectedReportSummary),
     isReportLoading: reportQuery.isPending,
-    reportError,
+    reportError: reportError ? t(reportError) : null,
     isUpdatingStatus: updateStatusMutation.isPending,
     isDeleting: deleteReportMutation.isPending,
     openReport,

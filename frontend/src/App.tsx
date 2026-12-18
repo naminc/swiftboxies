@@ -8,20 +8,23 @@ import { RouteProgress } from "@/components/feedback/RouteProgress";
 import { AdminAuthProvider } from "@/hooks/use-admin-auth";
 import { queryClient } from "@/lib/query-client";
 import { AppRoutes } from "@/routes/AppRoutes";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
 
 export default function App() {
   return (
-    <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <AdminAuthProvider>
-          <PublicSettingsMeta />
-          <RouteProgress />
-          <Suspense fallback={null}>
-            <AppReadyMarker />
-            <AppRoutes />
-          </Suspense>
-        </AdminAuthProvider>
-      </QueryClientProvider>
-    </ErrorBoundary>
+    <LanguageProvider>
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <AdminAuthProvider>
+            <PublicSettingsMeta />
+            <RouteProgress />
+            <Suspense fallback={null}>
+              <AppReadyMarker />
+              <AppRoutes />
+            </Suspense>
+          </AdminAuthProvider>
+        </QueryClientProvider>
+      </ErrorBoundary>
+    </LanguageProvider>
   );
 }

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import { Check, Clock, Copy, Loader2, RefreshCw, RotateCcw, Shuffle, Trash2 } from "lucide-react";
 import { useState } from "react";
 
@@ -34,6 +35,7 @@ export function Toolbar({
   onDelete,
   isDeleteDisabled,
 }: Props) {
+  const { t } = useLanguage();
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const isRefreshDisabled = disabled || isRefreshing || isExpired;
   const isRenewDisabled = disabled || isRenewing || !onRenew;
@@ -60,9 +62,11 @@ export function Toolbar({
   return (
     <div className="flex flex-col gap-3 rounded-md border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        <div className="text-[11px] text-muted-foreground">Inbox address</div>
+        <div className="text-[11px] text-muted-foreground">{t("inbox.address")}</div>
         <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="min-w-0 truncate font-mono text-sm">{email || "No active address"}</span>
+          <span className="min-w-0 truncate font-mono text-sm">
+            {email || t("inbox.noAddress")}
+          </span>
           {expiryLabel && (
             <span
               className={`inline-flex min-w-[92px] max-w-full shrink-0 items-center justify-center gap-1 rounded-full border px-2 py-0.5 text-[11px] sm:min-w-[104px] ${expiryClass}`}
@@ -73,9 +77,7 @@ export function Toolbar({
           )}
         </div>
         {email && (
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            People using this address at the same time can see new mail. Avoid sensitive accounts.
-          </p>
+          <p className="mt-1 text-[11px] text-muted-foreground">{t("inbox.sharedWarning")}</p>
         )}
       </div>
       <div className="grid w-full min-w-0 grid-cols-2 gap-1 sm:w-auto sm:flex sm:flex-wrap sm:gap-1.5">
@@ -86,16 +88,20 @@ export function Toolbar({
             <Copy className="h-3.5 w-3.5" />
           )}
           <span className="truncate">
-            {copyState === "copied" ? "Copied" : copyState === "failed" ? "Failed" : "Copy"}
+            {copyState === "copied"
+              ? t("common.copied")
+              : copyState === "failed"
+                ? t("common.failed")
+                : t("common.copy")}
           </span>
         </button>
         <button type="button" onClick={onRandom} disabled={disabled} className={btn}>
           <Shuffle className="h-3.5 w-3.5" />
-          <span className="truncate">Random</span>
+          <span className="truncate">{t("inbox.random")}</span>
         </button>
         <button type="button" onClick={onRefresh} disabled={isRefreshDisabled} className={btn}>
           <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
-          <span className="truncate">Refresh</span>
+          <span className="truncate">{t("common.refresh")}</span>
         </button>
         {onRenew && (
           <button type="button" onClick={onRenew} disabled={isRenewDisabled} className={btn}>
@@ -104,19 +110,19 @@ export function Toolbar({
             ) : (
               <RotateCcw className="h-3.5 w-3.5" />
             )}
-            <span className="truncate">Renew</span>
+            <span className="truncate">{t("inbox.renew")}</span>
           </button>
         )}
         <button
           type="button"
           onClick={onDelete}
           disabled={isDeleteDisabled || !onDelete}
-          title="Delete this inbox session"
-          aria-label="Delete this inbox session"
+          title={t("inbox.deleteSession")}
+          aria-label={t("inbox.deleteSession")}
           className="inline-flex min-w-0 items-center justify-center gap-1 rounded-md border border-border bg-card px-1.5 py-1.5 text-xs text-muted-foreground hover:border-destructive/40 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-60 sm:px-2"
         >
           <Trash2 className="h-3.5 w-3.5" />
-          <span className="truncate">Delete</span>
+          <span className="truncate">{t("common.delete")}</span>
         </button>
       </div>
     </div>

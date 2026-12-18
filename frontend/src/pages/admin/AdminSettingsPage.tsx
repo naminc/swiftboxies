@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import { useState } from "react";
 import { RefreshCw, Save } from "lucide-react";
 
@@ -12,14 +13,15 @@ import { usePageTitle } from "@/hooks/use-page-title";
 
 type SettingsTab = "identity" | "mailbox" | "maintenance";
 
-const SETTINGS_TABS: { id: SettingsTab; label: string }[] = [
-  { id: "identity", label: "Public identity" },
-  { id: "mailbox", label: "Mailbox behavior" },
-  { id: "maintenance", label: "Maintenance" },
-];
+const SETTINGS_TABS = [
+  { id: "identity", label: "admin.publicIdentity" },
+  { id: "mailbox", label: "admin.mailboxSettings" },
+  { id: "maintenance", label: "admin.maintenance" },
+] as const satisfies readonly { id: SettingsTab; label: string }[];
 
 export function AdminSettingsPage() {
-  usePageTitle("Admin Settings - SwiftBoxies");
+  const { t } = useLanguage();
+  usePageTitle(t("admin.settingsTitle"));
 
   const [activeTab, setActiveTab] = useState<SettingsTab>("identity");
   const {
@@ -37,8 +39,8 @@ export function AdminSettingsPage() {
   return (
     <div className="min-w-0 space-y-3">
       <AdminPageHeader
-        title="Settings"
-        description="Configure public app behavior and mailbox defaults."
+        title={t("admin.settings")}
+        description={t("admin.settingsIntro")}
         actions={
           <>
             <Button
@@ -48,11 +50,11 @@ export function AdminSettingsPage() {
               disabled={isLoading || isSaving}
             >
               <RefreshCw className="h-4 w-4" />
-              Refresh
+              {t("common.refresh")}
             </Button>
             <Button size="sm" onClick={handleSave} disabled={isLoading || isSaving || !isDirty}>
               <Save className="h-4 w-4" />
-              {isSaving ? "Saving..." : "Save"}
+              {isSaving ? t("common.saving") : t("common.save")}
             </Button>
           </>
         }
@@ -65,7 +67,7 @@ export function AdminSettingsPage() {
       <div className="rounded-md border border-border bg-card">
         {isLoading ? (
           <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-            Loading settings...
+            {t("admin.loadingSettings")}
           </div>
         ) : (
           <div className="grid gap-4 p-3">
@@ -81,7 +83,7 @@ export function AdminSettingsPage() {
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {tab.label}
+                  {t(tab.label)}
                 </button>
               ))}
             </div>

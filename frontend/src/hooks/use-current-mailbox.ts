@@ -1,3 +1,5 @@
+import type { MessageKey } from "@/i18n/messages";
+import { useLanguage } from "@/i18n/language-context";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -20,16 +22,15 @@ import {
 } from "@/lib/mailbox-storage";
 import { queryKeys } from "@/lib/query-keys";
 import { usePublicSettings } from "@/hooks/use-public-settings";
+import { displaySiteText } from "@/lib/site-defaults";
 import type { InboxSession } from "@/types/mailbox";
-
-const MAINTENANCE_MESSAGE =
-  "SwiftBoxies is under maintenance. Existing sessions can be viewed, but opening and renewing sessions are paused.";
 
 export function isClosedInboxError(error: unknown) {
   return error instanceof ApiRequestError && [401, 404, 410].includes(error.statusCode);
 }
 
 export function useCurrentMailbox() {
+  const { locale, t } = useLanguage();
   const queryClient = useQueryClient();
   const [saved] = useState(() => getStoredMailbox());
   const [username, setUsername] = useState(
@@ -42,7 +43,7 @@ export function useCurrentMailbox() {
   const [restoring, setRestoring] = useState(Boolean(saved));
   const [pending, setPending] = useState<"open" | "random" | "renew" | "delete" | null>(null);
   const busy = useRef(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
   const [now, setNow] = useState(Date.now);
 
   const domains = useQuery({ queryKey: queryKeys.publicDomains, queryFn: getPublicDomains });
@@ -55,8 +56,10 @@ export function useCurrentMailbox() {
   }));
   const preferredDomain = domains.data?.find((item) => item.isDefault) ?? domains.data?.[0];
   const selectedDomain = domains.data?.find((item) => item.name === domain) ?? preferredDomain;
-  const expiry = getTimeRemaining(current?.expiresAt ?? null, now);
+  const expiry = getTimeRemaining(current?.expiresAt ?? null, now, locale);
   const isMailboxExpired = Boolean(expiry?.isExpired);
+  const errorKey =
+    error ?? (domains.isError ? errorMessage(domains.error, "common.errorDomains") : null);
 
   useEffect(() => {
     if (!current) return;
@@ -86,7 +89,7 @@ export function useCurrentMailbox() {
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
         if (isClosedInboxError(err)) forgetStoredInboxSession(stored.address, stored.token);
-        else setError(errorMessage(err, "Could not restore the inbox session"));
+        else setError(errorMessage(err, "inbox.restoreError"));
       })
       .finally(() => {
         if (!controller.signal.aborted) setRestoring(false);
@@ -140,7 +143,7 @@ export function useCurrentMailbox() {
     try {
       await task();
     } catch (err) {
-      setError(errorMessage(err, "Could not update the inbox session"));
+      setError(errorMessage(err, "inbox.updateError"));
     } finally {
       setPending(null);
       busy.current = false;
@@ -175,11 +178,7 @@ export function useCurrentMailbox() {
   }
 
   function handleDelete() {
-    if (
-      !current ||
-      !window.confirm("Delete this inbox session? The address and archived messages will remain.")
-    )
-      return;
+    if (!current || !window.confirm(t("inbox.confirmDelete"))) return;
     void run("delete", async () => {
       await closeInboxSession(current.mailbox.address, current.token);
       forgetStoredInboxSession(current.mailbox.address, current.token);
@@ -190,7 +189,7 @@ export function useCurrentMailbox() {
         try {
           await open();
         } catch {
-          setError("Session deleted, but a new address could not be created. Try Random again.");
+          setError("inbox.newAddressError");
         }
       }
     });
@@ -201,15 +200,22 @@ export function useCurrentMailbox() {
     mailboxAddress: current?.mailbox.address ?? "",
     username,
     domain: selectedDomain?.name ?? "",
-    error:
-      error ?? (domains.isError ? errorMessage(domains.error, "Could not load domains") : null),
+    error: errorKey ? t(errorKey) : null,
     setError,
     domainOptions,
     isDomainsLoading: domains.isPending,
     isMaintenanceMode,
-    maintenanceMessage: settings.data?.maintenanceMessage || MAINTENANCE_MESSAGE,
+    maintenanceMessage: displaySiteText(
+      settings.data?.maintenanceMessage,
+      "common.maintenanceNotice",
+      t,
+    ),
     isMailboxExpired,
-    expiryLabel: expiry ? (isMailboxExpired ? "Expired" : `Expires in ${expiry.label}`) : null,
+    expiryLabel: expiry
+      ? isMailboxExpired
+        ? expiry.label
+        : t("inbox.expiresIn", { time: expiry.label })
+      : null,
     expiryTone: isMailboxExpired
       ? ("expired" as const)
       : expiry && expiry.ms <= 300_000

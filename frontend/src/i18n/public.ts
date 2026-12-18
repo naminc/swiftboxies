@@ -1,0 +1,180 @@
+export const publicMessages = {
+  domainsTitle: ["Domains - SwiftBoxies", "Tên miền - SwiftBoxies"],
+  domainsHeading: ["Domains and Status", "Tên miền và trạng thái"],
+  domainsIntro: [
+    "Available domains can change over time. Use this status page as a simple snapshot of the domains currently configured in the app.",
+    "Danh sách tên miền có thể thay đổi. Trang này hiển thị trạng thái hiện tại của các tên miền đã cấu hình.",
+  ],
+  activeDomains: ["Active domains", "Tên miền hoạt động"],
+  inboxStatus: ["Inbox status", "Trạng thái hộp thư"],
+  lastChecked: ["Last checked", "Kiểm tra lần cuối"],
+  defaultDomain: ["Default domain", "Tên miền mặc định"],
+  noConfiguredDomains: ["No active domains configured.", "Chưa cấu hình tên miền hoạt động."],
+  contactHeading: ["Contact and Abuse Reports", "Liên hệ và báo cáo lạm dụng"],
+  contactIntro: [
+    "Send a support note or report misuse. For abuse reports, include the address, domain, timestamp, and any relevant context.",
+    "Gửi yêu cầu hỗ trợ hoặc báo cáo lạm dụng. Khi báo cáo, hãy nêu địa chỉ, tên miền, thời điểm và thông tin liên quan.",
+  ],
+  emailOptional: ["Email optional", "Email (không bắt buộc)"],
+  contactPlaceholder: ["Describe what happened...", "Mô tả sự việc…"],
+  submitting: ["Submitting...", "Đang gửi…"],
+  submit: ["Submit", "Gửi"],
+  contactReview: [
+    "Reports are reviewed by the {site} operations team.",
+    "Đội ngũ vận hành {site} sẽ xem xét báo cáo.",
+  ],
+  contactSuccess: ["Thanks. Your report has been submitted.", "Cảm ơn bạn. Báo cáo đã được gửi."],
+  contactError: ["Could not submit your report.", "Không gửi được báo cáo."],
+  donateOne: ["One-time support", "Ủng hộ một lần"],
+  donateOneIntro: [
+    "Help cover domains, monitoring, and maintenance.",
+    "Giúp trang trải chi phí tên miền, giám sát và bảo trì.",
+  ],
+  donateMonthly: ["Monthly support", "Ủng hộ hằng tháng"],
+  donateMonthlyIntro: [
+    "Support reliability work and future inbox improvements.",
+    "Hỗ trợ vận hành ổn định và cải thiện hộp thư.",
+  ],
+  donateExternal: ["Crypto or external link", "Tiền mã hóa hoặc liên kết bên ngoài"],
+  donateExternalIntro: [
+    "A lightweight option for deployments that prefer external support links.",
+    "Lựa chọn đơn giản cho những trường hợp muốn ủng hộ qua liên kết bên ngoài.",
+  ],
+  support: ["Support", "Hỗ trợ"],
+  donateIntro: [
+    "Support helps keep domains running, improve reliability, and reduce the need for noisy ads or intrusive tracking.",
+    "Tiền ủng hộ giúp duy trì tên miền, cải thiện độ ổn định và giảm nhu cầu quảng cáo hoặc theo dõi.",
+  ],
+  comingSoon: ["Coming soon", "Sắp ra mắt"],
+  faqTitle: ["FAQ - SwiftBoxies", "Hỏi đáp - SwiftBoxies"],
+  faqHeading: ["Frequently Asked Questions", "Câu hỏi thường gặp"],
+  faqIntro: [
+    "Quick answers about disposable addresses, inbox lifetime, and responsible use.",
+    "Giải đáp về địa chỉ tạm thời, thời hạn phiên hộp thư và cách sử dụng có trách nhiệm.",
+  ],
+  faqTemp: ["What is a temporary email?", "Email tạm thời là gì?"],
+  faqTempAnswer: [
+    "A temporary email is a disposable address you can use when you do not want to share your primary inbox.",
+    "Email tạm thời là địa chỉ dùng ngắn hạn khi bạn không muốn chia sẻ địa chỉ email chính.",
+  ],
+  faqRetention: ["How long do messages last?", "Thư được giữ trong bao lâu?"],
+  faqRetentionAnswer: [
+    "Messages in the current viewing session remain available until expiry or retention cleanup. Opening an expired address starts a new session; older messages stay available to admins only.",
+    "Bạn có thể xem thư trong phiên hiện tại cho tới khi phiên hết hạn hoặc thư được dọn theo chính sách lưu trữ. Khi mở lại địa chỉ sau khi hết hạn, phiên mới không hiện thư cũ; chỉ quản trị viên còn xem được thư lưu trữ.",
+  ],
+  faqAccounts: [
+    "Can I use it for important accounts?",
+    "Có nên dùng cho tài khoản quan trọng không?",
+  ],
+  faqAccountsAnswer: [
+    "No. Use a permanent inbox for banking, recovery emails, paid services, work accounts, and anything you need to keep.",
+    "Không. Hãy dùng email lâu dài cho ngân hàng, khôi phục tài khoản, dịch vụ trả phí, công việc và thông tin cần lưu giữ.",
+  ],
+  faqOtp: ["Can I receive OTP codes?", "Có nhận được mã OTP không?"],
+  faqOtpAnswer: [
+    "Some services may send OTP codes to disposable inboxes, but others block temporary domains. Do not rely on it for critical access.",
+    "Một số dịch vụ gửi OTP đến email tạm thời, nhưng một số dịch vụ chặn các tên miền này. Không nên phụ thuộc vào đây để truy cập tài khoản quan trọng.",
+  ],
+  faqMissing: ["Why did my inbox disappear?", "Vì sao hộp thư của tôi biến mất?"],
+  faqMissingAnswer: [
+    "A viewing session may have expired or an admin may have deleted the address. You can reopen an existing address on another device, but messages from a previous session do not return to the public inbox.",
+    "Phiên xem có thể đã hết hạn hoặc quản trị viên đã xóa địa chỉ. Bạn có thể mở địa chỉ còn tồn tại trên thiết bị khác, nhưng thư từ phiên trước sẽ không hiện lại.",
+  ],
+  faqPrivate: ["Is this private?", "Hộp thư có riêng tư không?"],
+  faqPrivateAnswer: [
+    "Earlier mail is not available to new sessions. However, anyone who knows or guesses the address can open another session and see mail sent while both sessions are active. Do not use it for sensitive accounts.",
+    "Phiên mới không xem được thư cũ. Tuy nhiên, ai biết hoặc đoán được địa chỉ đều có thể mở phiên khác và xem thư đến trong lúc cả hai phiên cùng hoạt động. Không dùng cho tài khoản nhạy cảm.",
+  ],
+  faqDevices: [
+    "Can I open the same address on another device?",
+    "Tôi có thể mở cùng địa chỉ trên thiết bị khác không?",
+  ],
+  faqDevicesAnswer: [
+    "Yes. Enter the same username and domain, then select Get Email. The second device starts with an empty inbox. Both devices see mail received while both sessions are active. Delete closes only the current session.",
+    "Có. Nhập cùng tên địa chỉ và tên miền rồi chọn Nhận email. Hộp thư trên thiết bị thứ hai ban đầu sẽ trống. Cả hai thiết bị thấy thư mới đến khi cả hai phiên đang hoạt động. Nút Xóa chỉ đóng phiên hiện tại.",
+  ],
+  faqChoose: ["Can I choose another address?", "Tôi có thể chọn địa chỉ khác không?"],
+  faqChooseAnswer: [
+    "Yes. You can edit the username, change the domain, or use the random generator on the home page.",
+    "Có. Bạn có thể đổi tên địa chỉ, chọn tên miền khác hoặc tạo địa chỉ ngẫu nhiên trên trang chủ.",
+  ],
+  missingTitle: ["Page not found - SwiftBoxies", "Không tìm thấy trang - SwiftBoxies"],
+  missing: ["Page not found", "Không tìm thấy trang"],
+  missingExplanation: [
+    "The page you're looking for doesn't exist or has been moved.",
+    "Trang bạn tìm không tồn tại hoặc đã được chuyển đi.",
+  ],
+  goHome: ["Go home", "Về trang chủ"],
+  developedBy: ["Developed by", "Phát triển bởi"],
+  privacyTitle: ["Privacy - SwiftBoxies", "Quyền riêng tư - SwiftBoxies"],
+  privacyHeading: ["Privacy Policy", "Chính sách quyền riêng tư"],
+  privacyIntro: [
+    "SwiftBoxies is designed for temporary inbox use. This page explains the practical privacy expectations for disposable email addresses.",
+    "SwiftBoxies cung cấp hộp thư tạm thời. Trang này giải thích mức độ riêng tư khi sử dụng các địa chỉ đó.",
+  ],
+  privateAccess: ["Inbox access and retention", "Truy cập hộp thư và lưu trữ"],
+  privateArchive: [
+    "Your browser stores a credential for each inbox session you open. A new session cannot read older mail. Anyone who knows the address can open a separate session and see mail arriving while their session is active, including verification codes. Deleting your session does not delete the address or its archive. Incoming mail can be stored for admin review even when nobody has an active session. The configured message retention is {days} days, enforced when cleanup runs. The per-address message limit may remove older messages sooner. Admins can permanently delete addresses and their messages.",
+    "Trình duyệt lưu thông tin xác thực cho từng phiên bạn mở. Phiên mới không xem được thư cũ. Bất kỳ ai biết địa chỉ đều có thể mở phiên riêng và xem thư mới đến trong lúc phiên của họ hoạt động, kể cả mã xác minh. Xóa phiên không xóa địa chỉ hay kho lưu trữ. Thư đến vẫn có thể được lưu cho quản trị viên ngay cả khi không có phiên hoạt động. Thời hạn lưu thư được cấu hình là {days} ngày và được áp dụng khi chạy dọn dẹp. Giới hạn số thư trên mỗi địa chỉ có thể khiến thư cũ bị xóa sớm hơn. Quản trị viên có thể xóa vĩnh viễn địa chỉ và thư.",
+  ],
+  privateTemporary: ["Temporary data", "Dữ liệu tạm thời"],
+  privateTemporaryBody: [
+    "Disposable addresses and inbox messages are temporary. Messages may be refreshed, removed, or become unavailable as domains and inbox sessions change.",
+    "Địa chỉ và thư trong hộp thư chỉ dùng tạm thời. Thư có thể bị xóa hoặc không còn xem được khi tên miền hay phiên hộp thư thay đổi.",
+  ],
+  privateAccount: ["No account registration", "Không cần đăng ký tài khoản"],
+  privateAccountBody: [
+    "SwiftBoxies does not require an account. Anyone who knows an address can open a new session and see new mail, so avoid sending sensitive or account recovery information to it.",
+    "SwiftBoxies không yêu cầu tài khoản. Ai biết địa chỉ cũng có thể mở phiên mới và xem thư đến sau đó, vì vậy đừng gửi thông tin nhạy cảm hoặc thông tin khôi phục tài khoản đến đây.",
+  ],
+  privateClipboard: ["Clipboard and browser behavior", "Bộ nhớ tạm và trình duyệt"],
+  privateClipboardBody: [
+    "Copy actions use your browser clipboard permission. Theme and interface preferences may be stored locally in your browser so the app feels consistent when you return.",
+    "Thao tác sao chép dùng quyền bộ nhớ tạm của trình duyệt. Tùy chọn giao diện có thể được lưu trong trình duyệt để dùng lại khi bạn quay lại.",
+  ],
+  privateThirdParty: ["Third-party sites", "Trang web bên thứ ba"],
+  privateThirdPartyBody: [
+    "When you use a temporary address on another website, that website controls its own data practices. Review its terms before submitting any information.",
+    "Khi bạn dùng địa chỉ tạm thời trên trang web khác, trang đó tự quản lý việc xử lý dữ liệu. Hãy đọc điều khoản của họ trước khi gửi thông tin.",
+  ],
+  privateContact: ["Contact and abuse", "Liên hệ và báo cáo lạm dụng"],
+  privateContactBody: [
+    "If you need to report abuse, include the domain, address, timestamp, and a short description so the report can be reviewed more effectively.",
+    "Khi báo cáo lạm dụng, hãy ghi tên miền, địa chỉ, thời điểm và mô tả ngắn để chúng tôi dễ kiểm tra.",
+  ],
+  termsTitle: ["Terms - SwiftBoxies", "Điều khoản - SwiftBoxies"],
+  termsHeading: ["Terms of Service", "Điều khoản dịch vụ"],
+  termsIntro: [
+    "These terms describe the basic rules for using SwiftBoxies. By using the app, you agree to use it responsibly and only for lawful purposes.",
+    "Điều khoản này nêu các quy tắc sử dụng SwiftBoxies. Khi sử dụng ứng dụng, bạn đồng ý sử dụng có trách nhiệm và chỉ cho mục đích hợp pháp.",
+  ],
+  termsContact: [
+    "Questions about these terms can be handled through the support or contact channel provided with the deployed service.",
+    "Bạn có thể gửi câu hỏi về điều khoản qua kênh hỗ trợ hoặc trang liên hệ.",
+  ],
+  termsUse: ["Use of Service", "Sử dụng dịch vụ"],
+  termsUseBody: [
+    "SwiftBoxies provides shared temporary inboxes for convenience and testing. Do not use the service for spam, fraud, abuse, harassment, or activity that violates applicable laws.",
+    "SwiftBoxies cung cấp hộp thư tạm thời dùng chung để sử dụng thuận tiện và thử nghiệm. Không dùng dịch vụ để gửi thư rác, lừa đảo, lạm dụng, quấy rối hoặc vi phạm pháp luật.",
+  ],
+  termsData: ["Temporary Inbox Data", "Dữ liệu hộp thư tạm thời"],
+  termsDataBody: [
+    "Messages shown in the app are temporary and may be removed, refreshed, or become unavailable at any time. Do not rely on temporary addresses for important accounts, recovery emails, financial notices, or long-term records.",
+    "Thư chỉ được lưu tạm thời và có thể bị xóa hoặc không còn xem được bất cứ lúc nào. Không dùng địa chỉ tạm thời cho tài khoản quan trọng, email khôi phục, thông báo tài chính hoặc hồ sơ dài hạn.",
+  ],
+  termsSensitive: ["No Sensitive Information", "Không gửi thông tin nhạy cảm"],
+  termsSensitiveBody: [
+    "Avoid receiving passwords, private documents, payment details, medical information, or other sensitive content through a disposable inbox. Anyone with access to an address may be able to view incoming messages.",
+    "Không dùng hộp thư tạm thời để nhận mật khẩu, tài liệu riêng tư, thông tin thanh toán, thông tin y tế hoặc dữ liệu nhạy cảm khác. Người mở phiên khác trên cùng địa chỉ có thể thấy thư mới đến khi hai phiên cùng hoạt động.",
+  ],
+  termsAvailability: ["Availability", "Khả năng cung cấp dịch vụ"],
+  termsAvailabilityBody: [
+    "The service is provided as is, without a guarantee that every address, domain, message, or feature will always be available. Features may change as the app evolves.",
+    "Dịch vụ được cung cấp theo hiện trạng, không bảo đảm mọi địa chỉ, tên miền, thư hay tính năng luôn khả dụng. Các tính năng có thể thay đổi theo thời gian.",
+  ],
+  termsResponsibility: ["User Responsibility", "Trách nhiệm người dùng"],
+  termsResponsibilityBody: [
+    "You are responsible for how you use generated addresses and inbox content. If a website or platform does not allow disposable email addresses, respect its rules.",
+    "Bạn chịu trách nhiệm về cách sử dụng địa chỉ đã tạo và nội dung hộp thư. Nếu một trang web hoặc nền tảng không cho phép email tạm thời, hãy tuân thủ quy định của họ.",
+  ],
+} as const;

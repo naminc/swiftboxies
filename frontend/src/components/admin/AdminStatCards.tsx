@@ -9,14 +9,19 @@ type AdminStatCardsProps = {
 };
 
 export function AdminStatCards({ items }: AdminStatCardsProps) {
+  const { locale } = useLanguage();
   return (
     <div className="grid gap-2 sm:grid-cols-3">
       {items.map((item) => (
         <div key={item.label} className="rounded-md border border-border bg-card p-3">
           <div className="text-xs text-muted-foreground">{item.label}</div>
-          <div className={item.className ?? "mt-0.5 text-xl font-semibold"}>{item.value}</div>
+          <div className={item.className ?? "mt-0.5 text-xl font-semibold"}>
+            {typeof item.value === "number" ? formatNumber(item.value, locale) : item.value}
+          </div>
         </div>
       ))}
     </div>
   );
 }
+import { useLanguage } from "@/i18n/language-context";
+import { formatNumber } from "@/i18n/messages";

@@ -1,9 +1,11 @@
+import { useLanguage } from "@/i18n/language-context";
 import { Link } from "react-router-dom";
 
 import { usePublicSettings } from "@/hooks/use-public-settings";
 import { SITE_DEFAULTS } from "@/lib/site-defaults";
 
 export function Footer() {
+  const { t } = useLanguage();
   const { data: publicSettings } = usePublicSettings();
 
   const siteName = publicSettings?.siteName || SITE_DEFAULTS.siteName;
@@ -23,7 +25,7 @@ export function Footer() {
                 &hearts;
               </span>
               <span>
-                Developed by{" "}
+                {t("public.developedBy")}{" "}
                 {developerUrl ? (
                   <a
                     href={developerUrl}
@@ -42,16 +44,16 @@ export function Footer() {
         </div>
         <div className="flex flex-wrap gap-4">
           <Link to="/terms" className="hover:text-foreground">
-            Terms
+            {t("common.terms")}
           </Link>
           <Link to="/privacy" className="hover:text-foreground">
-            Privacy
+            {t("common.privacy")}
           </Link>
           <Link to="/contact" className="hover:text-foreground">
-            Contact
+            {t("common.contact")}
           </Link>
           <Link to="/domains" className="hover:text-foreground">
-            Domains
+            {t("common.domains")}
           </Link>
         </div>
       </div>

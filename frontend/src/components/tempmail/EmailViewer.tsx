@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import { Check, Copy, KeyRound, Mail } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -16,6 +17,7 @@ interface Props {
 type ViewMode = "html" | "text";
 
 export function EmailViewer({ email, to }: Props) {
+  const { t } = useLanguage();
   const [viewMode, setViewMode] = useState<ViewMode>("html");
   const [showImages, setShowImages] = useState(false);
   const [otpCopyState, setOtpCopyState] = useState<"idle" | "copied" | "failed">("idle");
@@ -63,7 +65,7 @@ export function EmailViewer({ email, to }: Props) {
     return (
       <div className="flex h-full min-h-[400px] flex-col items-center justify-center rounded-md border border-border bg-card p-8 text-center">
         <Mail className="h-10 w-10 text-muted-foreground/40" strokeWidth={1.5} />
-        <p className="mt-3 text-sm text-muted-foreground">Select an email to read</p>
+        <p className="mt-3 text-sm text-muted-foreground">{t("inbox.selectMail")}</p>
       </div>
     );
   }
@@ -92,7 +94,7 @@ export function EmailViewer({ email, to }: Props) {
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    {mode}
+                    {mode === "html" ? "HTML" : t("inbox.text")}
                   </button>
                 ))}
               </div>
@@ -101,7 +103,7 @@ export function EmailViewer({ email, to }: Props) {
         </div>
         <dl className="mt-3 grid gap-1 text-xs">
           <div className="flex gap-2">
-            <dt className="w-14 shrink-0 text-muted-foreground">From</dt>
+            <dt className="w-20 shrink-0 text-muted-foreground">{t("common.from")}</dt>
             <dd className="min-w-0 flex-1 sm:flex sm:flex-wrap sm:gap-x-1">
               <span className="block break-words font-medium">{email.from}</span>
               <span className="block break-all text-muted-foreground">
@@ -110,32 +112,36 @@ export function EmailViewer({ email, to }: Props) {
             </dd>
           </div>
           <div className="flex gap-2">
-            <dt className="w-14 shrink-0 text-muted-foreground">To</dt>
+            <dt className="w-20 shrink-0 text-muted-foreground">{t("common.to")}</dt>
             <dd className="min-w-0 flex-1 break-all font-mono">{to}</dd>
           </div>
           <div className="flex gap-2">
-            <dt className="w-14 shrink-0 text-muted-foreground">Time</dt>
+            <dt className="w-20 shrink-0 text-muted-foreground">{t("common.time")}</dt>
             <dd>{email.time}</dd>
           </div>
         </dl>
         {otpCode && (
           <div className="mt-3 flex min-w-0 items-center gap-2 border-t border-border pt-3">
             <KeyRound className="h-4 w-4 shrink-0 text-primary" />
-            <span className="text-xs text-muted-foreground">Verification code</span>
+            <span className="text-xs text-muted-foreground">{t("inbox.verification")}</span>
             <code className="ml-auto text-sm font-semibold">{otpCode}</code>
             <button
               type="button"
               onClick={() => void handleCopyOtp()}
               className="inline-flex h-8 min-w-[72px] shrink-0 items-center justify-center gap-1.5 rounded-md border border-border px-2 text-xs font-medium hover:bg-accent"
-              aria-label="Copy verification code"
-              title="Copy verification code"
+              aria-label={t("inbox.copyCode")}
+              title={t("inbox.copyCode")}
             >
               {otpCopyState === "copied" ? (
                 <Check className="h-3.5 w-3.5" />
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
-              {otpCopyState === "copied" ? "Copied" : otpCopyState === "failed" ? "Failed" : "Copy"}
+              {otpCopyState === "copied"
+                ? t("common.copied")
+                : otpCopyState === "failed"
+                  ? t("common.failed")
+                  : t("common.copy")}
             </button>
           </div>
         )}
@@ -144,13 +150,13 @@ export function EmailViewer({ email, to }: Props) {
         <div className="flex min-h-0 flex-1 flex-col">
           {!showImages && sanitized.blockedImageCount > 0 && (
             <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
-              <span>Remote images are blocked for privacy.</span>
+              <span>{t("common.remoteImages")}</span>
               <button
                 type="button"
                 onClick={() => setShowImages(true)}
                 className="shrink-0 font-medium text-primary hover:underline"
               >
-                Show images
+                {t("common.showImages")}
               </button>
             </div>
           )}

@@ -1,4 +1,5 @@
 import type { PublicSettings } from "@/types/settings";
+import { translate, type MessageKey, type Translate } from "../i18n/messages.ts";
 
 export const SITE_URL = "https://swiftboxies.com/";
 
@@ -23,3 +24,7 @@ export const SITE_DEFAULTS: Pick<
   metaAuthor: "NAMINC",
   developerUrl: "https://naminc.dev",
 };
+
+export function displaySiteText(value: string | undefined, fallback: MessageKey, t: Translate) {
+  return !value?.trim() || value === translate("en", fallback) ? t(fallback) : value;
+}

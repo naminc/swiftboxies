@@ -1,3 +1,5 @@
+import type { MessageKey } from "@/i18n/messages";
+import { useLanguage } from "@/i18n/language-context";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -8,6 +10,7 @@ import { mapInboxMessage } from "@/lib/email-content";
 import { errorMessage } from "@/lib/errors";
 import { queryKeys } from "@/lib/query-keys";
 import type { EmailListItem } from "@/types/message";
+import type { InboxMessage } from "@/types/message";
 import type { InboxSession } from "@/types/mailbox";
 
 const EMPTY_EMAILS: EmailListItem[] = [];
@@ -16,6 +19,7 @@ export function useInboxMessages(
   session: (InboxSession & { token: string }) | null,
   isMailboxExpired: boolean,
 ) {
+  const { locale, t } = useLanguage();
   const queryClient = useQueryClient();
   const mailboxAddress = session?.mailbox.address ?? "";
   const sessionId = session?.id;
@@ -23,7 +27,7 @@ export function useInboxMessages(
   const [activeId, setActiveId] = useState<string | null>(null);
   const [seenIds, setSeenIds] = useState<Set<string>>(() => new Set());
   const [isRefreshPending, setIsRefreshPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
   const currentMailboxAddressRef = useRef(mailboxAddress);
   currentMailboxAddressRef.current = mailboxAddress;
   const messagesKey = useMemo(
@@ -31,6 +35,10 @@ export function useInboxMessages(
     [mailboxAddress, sessionId],
   );
   const enabled = Boolean(session) && !isMailboxExpired && closedSessionId !== sessionId;
+  const mapMessages = useCallback(
+    (messages: InboxMessage[]) => messages.map((message) => mapInboxMessage(message, locale)),
+    [locale],
+  );
 
   const isStreamConnected = useInboxEvents(
     mailboxAddress,
@@ -47,7 +55,7 @@ export function useInboxMessages(
     retry: (count, err) => !isClosedInboxError(err) && count < 2,
     refetchInterval: enabled ? (isStreamConnected ? 30000 : 5000) : false,
     refetchIntervalInBackground: false,
-    select: (messages) => messages.map(mapInboxMessage),
+    select: mapMessages,
   });
 
   const isClosed = Boolean(
@@ -92,7 +100,7 @@ export function useInboxMessages(
       messagesQuery.isError &&
       currentMailboxAddressRef.current === mailboxAddress
     ) {
-      setError(errorMessage(messagesQuery.error, "Could not load inbox messages"));
+      setError(errorMessage(messagesQuery.error, "inbox.loadError"));
     }
   }, [
     isMailboxExpired,
@@ -127,7 +135,7 @@ export function useInboxMessages(
 
   return {
     emails,
-    error: isClosed ? "This inbox session has ended. Select Get Email to start a new one." : error,
+    error: isClosed ? t("inbox.endedHelp") : error ? t(error) : null,
     isClosed,
     active,
     activeId,

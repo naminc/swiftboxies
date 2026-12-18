@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -5,6 +6,7 @@ const FINISH_DELAY_MS = 90;
 const MIN_VISIBLE_MS = 260;
 
 export function RouteProgress() {
+  const { t } = useLanguage();
   const location = useLocation();
   const [isVisible, setIsVisible] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -53,7 +55,7 @@ export function RouteProgress() {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading page"
+      aria-label={t("common.loadingPage")}
       className="fixed inset-x-0 top-0 z-[100] h-0.5 overflow-hidden bg-primary/10"
     >
       <div

@@ -1,3 +1,5 @@
+import { useLanguage } from "@/i18n/language-context";
+import { formatNumber } from "@/i18n/messages";
 import { AlertTriangle, Power, RefreshCw, RotateCcw, Trash2 } from "lucide-react";
 
 import { StatusMessage } from "@/components/feedback/StatusMessage";
@@ -6,7 +8,8 @@ import { useAdminOperations } from "@/hooks/use-admin-operations";
 import { usePageTitle } from "@/hooks/use-page-title";
 
 export function AdminOperationsPage() {
-  usePageTitle("Admin Operations - SwiftBoxies");
+  const { locale, t } = useLanguage();
+  usePageTitle(t("admin.operationsTitle"));
 
   const {
     stats,
@@ -29,12 +32,14 @@ export function AdminOperationsPage() {
     <div className="min-w-0 space-y-3">
       <div className="flex flex-col gap-2 border-b border-border pb-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">Operations</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">
+            {t("admin.operations")}
+          </h1>
           <p className="mt-1 max-w-2xl text-sm leading-5 text-muted-foreground">
-            Monitor expired sessions and retained messages, or run cleanup manually.
+            {t("admin.operationsIntro")}
           </p>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex flex-wrap gap-2 sm:justify-end">
           <Button
             variant={isMaintenanceMode ? "default" : "outline"}
             size="sm"
@@ -43,10 +48,10 @@ export function AdminOperationsPage() {
           >
             <Power className="h-4 w-4" />
             {isTogglingMaintenance
-              ? "Updating..."
+              ? t("admin.updating")
               : isMaintenanceMode
-                ? "Disable maintenance"
-                : "Enable maintenance"}
+                ? t("admin.disableMaintenance")
+                : t("admin.enableMaintenance")}
           </Button>
           <Button
             variant="outline"
@@ -55,11 +60,11 @@ export function AdminOperationsPage() {
             disabled={isLoading || isRunning}
           >
             <RefreshCw className="h-4 w-4" />
-            Refresh
+            {t("common.refresh")}
           </Button>
           <Button size="sm" onClick={handleRunCleanup} disabled={isLoading || isRunning}>
             <RotateCcw className="h-4 w-4" />
-            {isRunning ? "Running..." : "Run cleanup"}
+            {isRunning ? t("admin.running") : t("admin.runCleanup")}
           </Button>
         </div>
       </div>
@@ -73,8 +78,7 @@ export function AdminOperationsPage() {
           <span className="inline-flex items-start gap-2">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              Maintenance mode is active. Public mailbox creation, renewal, inbound mail, and
-              contact submissions are paused.
+              {t("admin.maintenanceActive")}
               {maintenanceMessage && <span className="mt-1 block">{maintenanceMessage}</span>}
             </span>
           </span>
@@ -83,59 +87,63 @@ export function AdminOperationsPage() {
 
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
         <div className="rounded-md border border-border bg-card p-3">
-          <div className="text-xs text-muted-foreground">Expired sessions</div>
+          <div className="text-xs text-muted-foreground">{t("admin.expiredSessions")}</div>
           <div className="mt-0.5 text-xl font-semibold">
-            {isLoading ? "-" : (stats?.expiredSessions ?? 0)}
+            {isLoading ? "-" : formatNumber(stats?.expiredSessions ?? 0, locale)}
           </div>
         </div>
         <div className="rounded-md border border-border bg-card p-3">
-          <div className="text-xs text-muted-foreground">Purgeable messages</div>
+          <div className="text-xs text-muted-foreground">{t("admin.purgeableMessages")}</div>
           <div className="mt-0.5 text-xl font-semibold">
-            {isLoading ? "-" : (stats?.purgeableMessages ?? 0)}
+            {isLoading ? "-" : formatNumber(stats?.purgeableMessages ?? 0, locale)}
           </div>
         </div>
         <div className="rounded-md border border-border bg-card p-3">
-          <div className="text-xs text-muted-foreground">Admin message retention days</div>
+          <div className="text-xs text-muted-foreground">{t("admin.messageRetention")}</div>
           <div className="mt-0.5 text-xl font-semibold">
-            {isLoading ? "-" : (stats?.messageRetentionDays ?? 0)}
+            {isLoading ? "-" : formatNumber(stats?.messageRetentionDays ?? 0, locale)}
           </div>
         </div>
         <div className="rounded-md border border-border bg-card p-3">
-          <div className="text-xs text-muted-foreground">Total mailboxes</div>
+          <div className="text-xs text-muted-foreground">{t("admin.totalMailboxes")}</div>
           <div className="mt-0.5 text-xl font-semibold">
-            {isLoading ? "-" : (stats?.totalMailboxes ?? 0)}
+            {isLoading ? "-" : formatNumber(stats?.totalMailboxes ?? 0, locale)}
           </div>
         </div>
         <div className="rounded-md border border-border bg-card p-3">
-          <div className="text-xs text-muted-foreground">Total messages</div>
+          <div className="text-xs text-muted-foreground">{t("admin.totalMessages")}</div>
           <div className="mt-0.5 text-xl font-semibold">
-            {isLoading ? "-" : (stats?.totalMessages ?? 0)}
+            {isLoading ? "-" : formatNumber(stats?.totalMessages ?? 0, locale)}
           </div>
         </div>
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        Cleanup keeps receiving addresses, even when they have no active sessions or messages.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("admin.cleanupKeepsAddresses")}</p>
 
       <div className="rounded-md border border-border bg-card p-3">
         {isLoading ? (
           <div className="py-6 text-center text-sm text-muted-foreground">
-            Loading cleanup status...
+            {t("admin.loadingCleanup")}
           </div>
         ) : (
           <div className="grid gap-2 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
-              <span className="text-muted-foreground">Background cleanup</span>
+              <span className="text-muted-foreground">{t("admin.backgroundCleanup")}</span>
               <span className="font-medium text-foreground">
-                {stats ? (stats.automaticCleanupEnabled ? "Enabled" : "Disabled") : "Not available"}
+                {t(
+                  stats
+                    ? stats.automaticCleanupEnabled
+                      ? "common.enabled"
+                      : "common.disabled"
+                    : "common.notAvailable",
+                )}
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-muted-foreground">Schedule</span>
+              <span className="text-muted-foreground">{t("admin.schedule")}</span>
               <span className="font-medium text-foreground">
                 {stats?.automaticCleanupEnabled
-                  ? `Every ${stats.cleanupIntervalSeconds} seconds`
+                  ? t("admin.interval", { count: stats.cleanupIntervalSeconds })
                   : "-"}
               </span>
             </div>
@@ -146,11 +154,8 @@ export function AdminOperationsPage() {
       <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <div className="text-sm font-medium text-destructive">Danger zone</div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Permanently delete every mailbox and all stored messages. Domains and settings are
-              kept.
-            </p>
+            <div className="text-sm font-medium text-destructive">{t("admin.dangerZone")}</div>
+            <p className="mt-1 text-sm text-muted-foreground">{t("admin.deleteAllWarning")}</p>
           </div>
           <Button
             variant="destructive"
@@ -159,7 +164,7 @@ export function AdminOperationsPage() {
             disabled={isLoading || isRunning || isDeletingAllMailboxes || !stats?.totalMailboxes}
           >
             <Trash2 className="h-4 w-4" />
-            {isDeletingAllMailboxes ? "Deleting..." : "Delete all mailboxes"}
+            {isDeletingAllMailboxes ? t("admin.deleting") : t("admin.deleteAll")}
           </Button>
         </div>
       </div>

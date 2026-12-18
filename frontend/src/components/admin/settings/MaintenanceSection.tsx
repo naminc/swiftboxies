@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -5,21 +6,18 @@ import { Textarea } from "@/components/ui/textarea";
 import type { SettingsSectionProps } from "./types";
 
 export function MaintenanceSection({ settings, setSettings }: SettingsSectionProps) {
+  const { t } = useLanguage();
   return (
     <section className="grid gap-3">
       <div>
-        <h2 className="text-sm font-semibold">Maintenance</h2>
-        <p className="text-xs text-muted-foreground">
-          Temporarily pause public write actions and show a notice.
-        </p>
+        <h2 className="text-sm font-semibold">{t("admin.maintenance")}</h2>
+        <p className="text-xs text-muted-foreground">{t("admin.maintenanceHint")}</p>
       </div>
 
       <div className="flex items-center justify-between gap-4 rounded-md border border-border px-3 py-2.5">
         <div>
-          <Label htmlFor="maintenance-mode">Maintenance mode</Label>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Pause public mailbox creation, renewal, inbound mail, and contact submissions.
-          </p>
+          <Label htmlFor="maintenance-mode">{t("admin.maintenanceMode")}</Label>
+          <p className="mt-1 text-xs text-muted-foreground">{t("admin.maintenanceModeHint")}</p>
         </div>
         <Switch
           id="maintenance-mode"
@@ -31,7 +29,7 @@ export function MaintenanceSection({ settings, setSettings }: SettingsSectionPro
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="maintenance-message">Maintenance message</Label>
+        <Label htmlFor="maintenance-message">{t("admin.maintenanceMessage")}</Label>
         <Textarea
           id="maintenance-message"
           value={settings.maintenanceMessage}
@@ -45,8 +43,7 @@ export function MaintenanceSection({ settings, setSettings }: SettingsSectionPro
           }
         />
         <p className="text-xs text-muted-foreground">
-          Shown on Home and returned by blocked public API actions while maintenance mode is active.{" "}
-          {settings.maintenanceMessage.trim().length}/240
+          {t("admin.maintenanceMessageHint")} {settings.maintenanceMessage.trim().length}/240
         </p>
       </div>
     </section>

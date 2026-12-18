@@ -1,3 +1,5 @@
+import { useLanguage } from "@/i18n/language-context";
+import { formatNumber } from "@/i18n/messages";
 import { Eye, RefreshCw, Search, Trash2 } from "lucide-react";
 
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
@@ -24,7 +26,8 @@ import { formatDate } from "@/lib/date";
 const PAGE_LIMIT = 10;
 
 export function AdminMailboxesPage() {
-  usePageTitle("Admin Mailboxes - SwiftBoxies");
+  const { locale, t } = useLanguage();
+  usePageTitle(t("admin.mailboxesTitle"));
 
   const table = useAdminTableState({ limit: PAGE_LIMIT, withDomainFilter: true });
   const {
@@ -48,21 +51,21 @@ export function AdminMailboxesPage() {
   return (
     <div className="min-w-0 space-y-3">
       <AdminPageHeader
-        title="Mailboxes"
-        description="Review generated inboxes, inspect recent messages, and remove stale addresses."
+        title={t("admin.mailboxes")}
+        description={t("admin.mailboxesIntro")}
         actions={
           <Button variant="outline" size="sm" onClick={() => void refetch()} disabled={isFetching}>
             <RefreshCw className="h-4 w-4" />
-            Refresh
+            {t("common.refresh")}
           </Button>
         }
       />
 
       <AdminStatCards
         items={[
-          { label: "Total mailboxes", value: mailboxes.meta.total },
-          { label: "Current page", value: mailboxes.meta.page },
-          { label: "Total pages", value: totalPages },
+          { label: t("admin.totalMailboxes"), value: mailboxes.meta.total },
+          { label: t("admin.currentPage"), value: mailboxes.meta.page },
+          { label: t("admin.totalPages"), value: totalPages },
         ]}
       />
 
@@ -72,7 +75,7 @@ export function AdminMailboxesPage() {
           <Input
             value={table.search}
             onChange={(event) => table.handleSearchChange(event.target.value)}
-            placeholder="Search address or local part"
+            placeholder={t("admin.searchMailbox")}
             className="h-8 pl-9 text-sm"
           />
         </div>
@@ -81,11 +84,10 @@ export function AdminMailboxesPage() {
           onChange={(event) => table.handleDomainChange(event.target.value)}
           className="h-8 rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-1 focus:ring-ring"
         >
-          <option value="">All domains</option>
+          <option value="">{t("admin.allDomains")}</option>
           {domains.map((domain) => (
             <option key={domain.id} value={domain.id}>
-              {domain.name}
-              {!domain.isActive ? " (inactive)" : ""}
+              {domain.isActive ? domain.name : t("admin.inactiveDomain", { name: domain.name })}
             </option>
           ))}
         </select>
@@ -96,25 +98,23 @@ export function AdminMailboxesPage() {
       <div className="overflow-hidden rounded-md border border-border bg-card">
         {isLoading ? (
           <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-            Loading mailboxes...
+            {t("admin.loadingMailboxes")}
           </div>
         ) : mailboxes.items.length === 0 ? (
           <div className="px-4 py-8 text-center">
-            <div className="text-sm font-medium text-foreground">No mailboxes found</div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Try a different search or generate a mailbox from the public Home page.
-            </p>
+            <div className="text-sm font-medium text-foreground">{t("admin.noMailboxes")}</div>
+            <p className="mt-1 text-sm text-muted-foreground">{t("admin.noMailboxHint")}</p>
           </div>
         ) : (
           <Table className="text-xs">
             <TableHeader>
               <TableRow>
-                <TableHead className="h-8">Address</TableHead>
-                <TableHead className="h-8">Domain</TableHead>
-                <TableHead className="h-8">Messages</TableHead>
-                <TableHead className="h-8">Active sessions</TableHead>
-                <TableHead className="h-8">Created</TableHead>
-                <TableHead className="h-8 w-[96px] text-right">Actions</TableHead>
+                <TableHead className="h-8">{t("admin.address")}</TableHead>
+                <TableHead className="h-8">{t("common.domain")}</TableHead>
+                <TableHead className="h-8">{t("common.messages")}</TableHead>
+                <TableHead className="h-8">{t("admin.activeSessions")}</TableHead>
+                <TableHead className="h-8">{t("common.created")}</TableHead>
+                <TableHead className="h-8 w-[96px] text-right">{t("common.actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -129,13 +129,15 @@ export function AdminMailboxesPage() {
                     {mailbox.domain.name}
                   </TableCell>
                   <TableCell className="py-1.5">
-                    <Badge variant="outline">{mailbox._count.messages}</Badge>
+                    <Badge variant="outline">{formatNumber(mailbox._count.messages, locale)}</Badge>
                   </TableCell>
                   <TableCell className="py-1.5">
-                    <Badge variant="secondary">{mailbox._count.sessions}</Badge>
+                    <Badge variant="secondary">
+                      {formatNumber(mailbox._count.sessions, locale)}
+                    </Badge>
                   </TableCell>
                   <TableCell className="py-1.5 text-muted-foreground">
-                    {formatDate(mailbox.createdAt)}
+                    {formatDate(mailbox.createdAt, locale)}
                   </TableCell>
                   <TableCell className="py-1.5">
                     <div className="flex justify-end gap-1">
@@ -143,7 +145,7 @@ export function AdminMailboxesPage() {
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7"
-                        aria-label={`View messages for ${mailbox.address}`}
+                        aria-label={t("admin.viewMessages", { address: mailbox.address })}
                         onClick={() => openMessages(mailbox)}
                       >
                         <Eye className="h-3.5 w-3.5" />
@@ -152,7 +154,7 @@ export function AdminMailboxesPage() {
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7"
-                        aria-label={`Delete ${mailbox.address}`}
+                        aria-label={t("admin.deleteNamed", { name: mailbox.address })}
                         onClick={() => void handleDelete(mailbox)}
                         disabled={isDeleting}
                       >

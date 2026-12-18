@@ -1,3 +1,5 @@
+import type { MessageKey } from "@/i18n/messages";
+import { useLanguage } from "@/i18n/language-context";
 import { FormEvent, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -11,12 +13,13 @@ type LocationState = {
 const DEFAULT_REDIRECT = "/admin/domains";
 
 export function useAdminLogin() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated, isLoading, isLoggingIn, login } = useAdminAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -27,7 +30,7 @@ export function useAdminLogin() {
       const state = location.state as LocationState | null;
       navigate(state?.from ?? DEFAULT_REDIRECT, { replace: true });
     } catch (nextError) {
-      setError(errorMessage(nextError, "Could not log in"));
+      setError(errorMessage(nextError, "notice.loginError"));
     }
   };
 
@@ -36,7 +39,7 @@ export function useAdminLogin() {
     setEmail,
     password,
     setPassword,
-    error,
+    error: error ? t(error) : null,
     isAuthenticated,
     isLoading,
     isLoggingIn,

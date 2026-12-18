@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import { Button } from "@/components/ui/button";
 
 type DataTablePaginationProps = {
@@ -15,14 +16,13 @@ export function DataTablePagination({
   onPrev,
   onNext,
 }: DataTablePaginationProps) {
+  const { t } = useLanguage();
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-      <span>
-        Page {page} of {totalPages}
-      </span>
+      <span>{t("common.pagination", { page, total: totalPages })}</span>
       <div className="flex gap-2">
         <Button variant="outline" size="sm" disabled={isLoading || page <= 1} onClick={onPrev}>
-          Previous
+          {t("common.previous")}
         </Button>
         <Button
           variant="outline"
@@ -30,7 +30,7 @@ export function DataTablePagination({
           disabled={isLoading || page >= totalPages}
           onClick={onNext}
         >
-          Next
+          {t("common.next")}
         </Button>
       </div>
     </div>

@@ -1,3 +1,5 @@
+import type { MessageKey, MessageParams } from "@/i18n/messages";
+import { useLanguage } from "@/i18n/language-context";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -12,13 +14,16 @@ import { formatDateTime } from "@/lib/date";
 import { errorMessage } from "@/lib/errors";
 import { clearStoredMailbox } from "@/lib/mailbox-storage";
 import { queryKeys } from "@/lib/query-keys";
+import { displaySiteText } from "@/lib/site-defaults";
 
 const DELETE_ALL_CONFIRMATION = "DELETE ALL MAILBOXES";
+type OperationNotice = { key: MessageKey; params?: MessageParams; ranAt?: string };
 
 export function useAdminOperations() {
+  const { locale, t } = useLanguage();
   const queryClient = useQueryClient();
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
+  const [success, setSuccess] = useState<OperationNotice | null>(null);
 
   const cleanupStatsQuery = useQuery({
     queryKey: queryKeys.cleanupStats,
@@ -33,9 +38,11 @@ export function useAdminOperations() {
   const runCleanupMutation = useMutation({
     mutationFn: runCleanup,
     onSuccess: (result) => {
-      setSuccess(
-        `Deleted ${result.deletedMessages} old messages and ${result.deletedSessions} expired sessions at ${formatDateTime(result.ranAt)}.`,
-      );
+      setSuccess({
+        key: "notice.cleanupDone",
+        params: { messages: result.deletedMessages, sessions: result.deletedSessions },
+        ranAt: result.ranAt,
+      });
       void queryClient.invalidateQueries({ queryKey: queryKeys.cleanupStats });
       void queryClient.invalidateQueries({ queryKey: queryKeys.adminMailboxesRoot });
     },
@@ -49,9 +56,11 @@ export function useAdminOperations() {
       queryClient.removeQueries({ queryKey: ["admin", "mailbox"] });
       void queryClient.invalidateQueries({ queryKey: queryKeys.cleanupStats });
       void queryClient.invalidateQueries({ queryKey: queryKeys.adminMailboxesRoot });
-      setSuccess(
-        `Deleted ${result.deletedMailboxes} mailboxes and ${result.deletedMessages} messages at ${formatDateTime(result.ranAt)}.`,
-      );
+      setSuccess({
+        key: "notice.deleteAllDone",
+        params: { mailboxes: result.deletedMailboxes, messages: result.deletedMessages },
+        ranAt: result.ranAt,
+      });
     },
   });
 
@@ -69,9 +78,7 @@ export function useAdminOperations() {
   };
 
   const handleRunCleanup = async () => {
-    const confirmed = window.confirm(
-      "Delete expired sessions and messages past admin retention? Receiving addresses will be kept.",
-    );
+    const confirmed = window.confirm(t("notice.confirmCleanup"));
 
     if (!confirmed) return;
 
@@ -81,13 +88,13 @@ export function useAdminOperations() {
     try {
       await runCleanupMutation.mutateAsync();
     } catch (nextError) {
-      setError(errorMessage(nextError, "Could not run cleanup"));
+      setError(errorMessage(nextError, "notice.cleanupError"));
     }
   };
 
   const handleDeleteAllMailboxes = async () => {
     const confirmation = window.prompt(
-      `This will permanently delete every mailbox and all messages. Type "${DELETE_ALL_CONFIRMATION}" to continue.`,
+      t("notice.confirmDeleteAll", { phrase: DELETE_ALL_CONFIRMATION }),
     );
 
     if (confirmation !== DELETE_ALL_CONFIRMATION) return;
@@ -100,7 +107,7 @@ export function useAdminOperations() {
         confirmation: "DELETE_ALL_MAILBOXES",
       });
     } catch (nextError) {
-      setError(errorMessage(nextError, "Could not delete all mailboxes"));
+      setError(errorMessage(nextError, "notice.deleteAllError"));
     }
   };
 
@@ -109,9 +116,7 @@ export function useAdminOperations() {
 
     const nextMaintenanceMode = !settingsQuery.data.maintenanceMode;
     const confirmed = window.confirm(
-      nextMaintenanceMode
-        ? "Enable maintenance mode and pause public mailbox actions?"
-        : "Disable maintenance mode and resume public mailbox actions?",
+      t(nextMaintenanceMode ? "notice.confirmMaintenanceOn" : "notice.confirmMaintenanceOff"),
     );
 
     if (!confirmed) return;
@@ -123,18 +128,18 @@ export function useAdminOperations() {
       await updateSettingsMutation.mutateAsync({
         maintenanceMode: nextMaintenanceMode,
       });
-      setSuccess(nextMaintenanceMode ? "Maintenance mode enabled." : "Maintenance mode disabled.");
+      setSuccess({ key: nextMaintenanceMode ? "notice.maintenanceOn" : "notice.maintenanceOff" });
     } catch (nextError) {
-      setError(errorMessage(nextError, "Could not update maintenance mode"));
+      setError(errorMessage(nextError, "notice.maintenanceError"));
     }
   };
 
   const pageError =
     error ??
     (cleanupStatsQuery.isError
-      ? errorMessage(cleanupStatsQuery.error, "Could not load cleanup stats")
+      ? errorMessage(cleanupStatsQuery.error, "notice.cleanupStatsError")
       : settingsQuery.isError
-        ? errorMessage(settingsQuery.error, "Could not load settings")
+        ? errorMessage(settingsQuery.error, "notice.loadSettingsError")
         : null);
 
   return {
@@ -145,9 +150,18 @@ export function useAdminOperations() {
     isDeletingAllMailboxes: deleteAllMailboxesMutation.isPending,
     isMaintenanceMode: Boolean(settingsQuery.data?.maintenanceMode),
     isTogglingMaintenance: updateSettingsMutation.isPending,
-    maintenanceMessage: settingsQuery.data?.maintenanceMessage,
-    pageError,
-    success,
+    maintenanceMessage: displaySiteText(
+      settingsQuery.data?.maintenanceMessage,
+      "common.maintenanceNotice",
+      t,
+    ),
+    pageError: pageError ? t(pageError) : null,
+    success: success
+      ? t(success.key, {
+          ...success.params,
+          ...(success.ranAt ? { time: formatDateTime(success.ranAt, locale) } : {}),
+        })
+      : null,
     handleRefresh,
     handleRunCleanup,
     handleDeleteAllMailboxes,

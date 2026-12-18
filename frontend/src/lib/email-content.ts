@@ -1,4 +1,6 @@
 import { formatRelativeTime } from "@/lib/date";
+import type { Locale } from "@/i18n/locale";
+import { translate } from "@/i18n/messages";
 import type { EmailListItem, InboxMessage } from "@/types/message";
 
 type ReadableMessage = {
@@ -83,10 +85,10 @@ export function removeRepeatedSubject(body: string, subject: string) {
     .trim();
 }
 
-export function previewText(value: string, maxLength = 180) {
+function previewText(value: string, maxLength: number, empty: string) {
   const normalized = value.replace(/\s+/g, " ").trim();
 
-  if (!normalized) return "No readable body.";
+  if (!normalized) return empty;
 
   return normalized.length > maxLength
     ? `${normalized.slice(0, Math.max(0, maxLength - 3))}...`
@@ -102,19 +104,20 @@ export function senderName(address: string) {
   return cleaned.replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-export function mapInboxMessage(message: InboxMessage): EmailListItem {
+export function mapInboxMessage(message: InboxMessage, locale: Locale): EmailListItem {
   const body = readableMessageBody(message);
-  const subject = message.subject?.trim() || "(No subject)";
+  const subject = message.subject?.trim() || "";
+  const empty = translate(locale, "common.noBodyPlain");
 
   return {
     id: String(message.id),
     from: message.fromName?.trim() || senderName(message.fromAddress),
     fromEmail: message.fromAddress,
-    subject,
-    preview: previewText(removeRepeatedSubject(body, subject)),
-    body: body || "No readable body.",
+    subject: subject || translate(locale, "common.noSubject"),
+    preview: previewText(removeRepeatedSubject(body, subject), 180, empty),
+    body: body || empty,
     htmlBody: message.htmlBody?.trim() || null,
-    time: formatRelativeTime(message.receivedAt),
+    time: formatRelativeTime(message.receivedAt, locale),
     unread: !message.isRead,
   };
 }

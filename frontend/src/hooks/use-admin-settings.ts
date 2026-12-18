@@ -1,3 +1,5 @@
+import type { MessageKey } from "@/i18n/messages";
+import { useLanguage } from "@/i18n/language-context";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 
@@ -61,11 +63,12 @@ export function normalizeSettingsForm(form: AppSettings): AppSettings {
 }
 
 export function useAdminSettings() {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS_FORM);
   const [savedSettings, setSavedSettings] = useState<AppSettings | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
+  const [success, setSuccess] = useState<MessageKey | null>(null);
 
   const settingsQuery = useQuery({
     queryKey: queryKeys.settings,
@@ -78,7 +81,7 @@ export function useAdminSettings() {
       queryClient.setQueryData(queryKeys.settings, nextSettings);
       setSettings(nextSettings);
       setSavedSettings(nextSettings);
-      setSuccess("Settings saved");
+      setSuccess("notice.saveSettingsSuccess");
       void queryClient.invalidateQueries({ queryKey: queryKeys.publicSettings });
     },
   });
@@ -118,7 +121,7 @@ export function useAdminSettings() {
     try {
       await updateSettingsMutation.mutateAsync(nextSettings);
     } catch (nextError) {
-      setError(errorMessage(nextError, "Could not save settings"));
+      setError(errorMessage(nextError, "notice.saveSettingsError"));
     }
   };
 
@@ -126,7 +129,7 @@ export function useAdminSettings() {
   const isSaving = updateSettingsMutation.isPending;
   const pageError =
     error ??
-    (settingsQuery.isError ? errorMessage(settingsQuery.error, "Could not load settings") : null);
+    (settingsQuery.isError ? errorMessage(settingsQuery.error, "notice.loadSettingsError") : null);
 
   return {
     settings,
@@ -134,8 +137,8 @@ export function useAdminSettings() {
     isLoading,
     isSaving,
     isDirty,
-    pageError,
-    success,
+    pageError: pageError ? t(pageError) : null,
+    success: success ? t(success) : null,
     handleSave,
     handleRefresh,
   };

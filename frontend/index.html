@@ -44,6 +44,18 @@
         <div class="initial-loader-text">Loading...</div>
       </div>
     </div>
+    <script>
+      try {
+        if (localStorage.getItem("swiftboxies_locale") === "vi") {
+          const loader = document.getElementById("initial-loader");
+          document.documentElement.lang = "vi";
+          loader.setAttribute("aria-label", "Đang tải ứng dụng");
+          loader.querySelector(".initial-loader-text").textContent = "Đang tải…";
+        }
+      } catch {
+        // Keep the English startup text when preferences are unavailable.
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

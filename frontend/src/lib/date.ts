@@ -1,15 +1,18 @@
-export function formatDate(value: string | null | undefined, fallback = "Never") {
-  if (!value) return fallback;
+import type { Locale } from "../i18n/locale.ts";
+import { formatNumber, translate } from "../i18n/messages.ts";
 
-  return new Intl.DateTimeFormat("en", {
+export function formatDate(value: string | null | undefined, locale: Locale = "en") {
+  if (!value) return translate(locale, "common.never");
+
+  return new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "2-digit",
     year: "numeric",
   }).format(new Date(value));
 }
 
-export function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat("en", {
+export function formatDateTime(value: string, locale: Locale = "en") {
+  return new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "2-digit",
     year: "numeric",
@@ -18,28 +21,30 @@ export function formatDateTime(value: string) {
   }).format(new Date(value));
 }
 
-export function formatRelativeTime(value: string) {
+export function formatRelativeTime(value: string, locale: Locale = "en") {
   const timestamp = new Date(value).getTime();
   const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
 
-  if (seconds < 60) return "now";
+  if (seconds < 60) return translate(locale, "common.justNow");
+
+  const relative = new Intl.RelativeTimeFormat(locale, { style: "short" });
 
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return relative.format(-minutes, "minute");
 
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return relative.format(-hours, "hour");
 
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
+  if (days < 7) return relative.format(-days, "day");
 
-  return new Intl.DateTimeFormat("en", {
+  return new Intl.DateTimeFormat(locale, {
     month: "short",
     day: "2-digit",
   }).format(new Date(value));
 }
 
-export function getTimeRemaining(target: string | null, now = Date.now()) {
+export function getTimeRemaining(target: string | null, now = Date.now(), locale: Locale = "en") {
   if (!target) return null;
 
   const targetTime = new Date(target).getTime();
@@ -51,7 +56,7 @@ export function getTimeRemaining(target: string | null, now = Date.now()) {
   if (ms <= 0) {
     return {
       isExpired: true,
-      label: "Expired",
+      label: translate(locale, "inbox.expired"),
       ms: 0,
     };
   }
@@ -61,7 +66,7 @@ export function getTimeRemaining(target: string | null, now = Date.now()) {
   if (totalSeconds < 60) {
     return {
       isExpired: false,
-      label: `${totalSeconds}s`,
+      label: translate(locale, "common.countSeconds", { count: totalSeconds }),
       ms,
     };
   }
@@ -72,7 +77,10 @@ export function getTimeRemaining(target: string | null, now = Date.now()) {
   if (totalMinutes < 60) {
     return {
       isExpired: false,
-      label: `${totalMinutes}m ${String(seconds).padStart(2, "0")}s`,
+      label: translate(locale, "common.countMinutesSeconds", {
+        minutes: totalMinutes,
+        seconds: formatNumber(seconds, locale, { minimumIntegerDigits: 2 }),
+      }),
       ms,
     };
   }
@@ -81,7 +89,7 @@ export function getTimeRemaining(target: string | null, now = Date.now()) {
 
   return {
     isExpired: false,
-    label: `${hours}h`,
+    label: translate(locale, "common.countHours", { count: hours }),
     ms,
   };
 }

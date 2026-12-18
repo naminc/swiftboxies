@@ -1,3 +1,5 @@
+import type { MessageKey } from "@/i18n/messages";
+import { useLanguage } from "@/i18n/language-context";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -19,8 +21,9 @@ const EMPTY_MAILBOXES: MailboxListResponse = {
 };
 
 export function useAdminMailboxes(table: { params: ListMailboxesParams }) {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
   const [selectedMailbox, setSelectedMailbox] = useState<MailboxListItem | null>(null);
 
   const domainsQuery = useQuery({
@@ -56,11 +59,9 @@ export function useAdminMailboxes(table: { params: ListMailboxesParams }) {
   const messages = messagesQuery.data ?? [];
   const pageError =
     error ??
-    (mailboxesQuery.isError
-      ? errorMessage(mailboxesQuery.error, "Could not load mailboxes")
-      : null);
+    (mailboxesQuery.isError ? errorMessage(mailboxesQuery.error, "notice.loadMailboxes") : null);
   const messagesError = messagesQuery.isError
-    ? errorMessage(messagesQuery.error, "Could not load messages")
+    ? errorMessage(messagesQuery.error, "notice.loadMessages")
     : null;
 
   const openMessages = (mailbox: MailboxListItem) => {
@@ -71,9 +72,7 @@ export function useAdminMailboxes(table: { params: ListMailboxesParams }) {
   };
 
   const handleDelete = async (mailbox: MailboxListItem) => {
-    const confirmed = window.confirm(
-      `Delete ${mailbox.address}? Messages in this inbox will be removed.`,
-    );
+    const confirmed = window.confirm(t("notice.confirmMailbox", { address: mailbox.address }));
 
     if (!confirmed) return;
 
@@ -86,7 +85,7 @@ export function useAdminMailboxes(table: { params: ListMailboxesParams }) {
         setSelectedMailbox(null);
       }
     } catch (nextError) {
-      setError(errorMessage(nextError, "Could not delete mailbox"));
+      setError(errorMessage(nextError, "notice.removeMailbox"));
     }
   };
 
@@ -96,12 +95,12 @@ export function useAdminMailboxes(table: { params: ListMailboxesParams }) {
     isLoading: mailboxesQuery.isPending,
     isFetching: mailboxesQuery.isFetching,
     refetch: mailboxesQuery.refetch,
-    pageError,
+    pageError: pageError ? t(pageError) : null,
     totalPages: mailboxes.meta.totalPages || 1,
     selectedMailbox,
     setSelectedMailbox,
     messages,
-    messagesError,
+    messagesError: messagesError ? t(messagesError) : null,
     isMessagesLoading: messagesQuery.isPending,
     openMessages,
     handleDelete,

@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language-context";
 import { Eye, RefreshCw, Search, Trash2 } from "lucide-react";
 
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
@@ -24,7 +25,8 @@ import { formatDateTime } from "@/lib/date";
 const PAGE_LIMIT = 10;
 
 export function AdminAbusePage() {
-  usePageTitle("Admin Abuse Reports - SwiftBoxies");
+  const { locale, t } = useLanguage();
+  usePageTitle(t("admin.abuseTitle"));
 
   const table = useAdminTableState({ limit: PAGE_LIMIT });
   const {
@@ -49,21 +51,21 @@ export function AdminAbusePage() {
   return (
     <div className="min-w-0 space-y-3">
       <AdminPageHeader
-        title="Abuse Reports"
-        description="Review contact messages and abuse reports submitted from the public site."
+        title={t("admin.abuseReports")}
+        description={t("admin.abuseIntro")}
         actions={
           <Button variant="outline" size="sm" onClick={() => void refetch()} disabled={isFetching}>
             <RefreshCw className="h-4 w-4" />
-            Refresh
+            {t("common.refresh")}
           </Button>
         }
       />
 
       <AdminStatCards
         items={[
-          { label: "Total reports", value: reports.meta.total },
-          { label: "Current page", value: reports.meta.page },
-          { label: "Total pages", value: totalPages },
+          { label: t("admin.totalReports"), value: reports.meta.total },
+          { label: t("admin.currentPage"), value: reports.meta.page },
+          { label: t("admin.totalPages"), value: totalPages },
         ]}
       />
 
@@ -73,7 +75,7 @@ export function AdminAbusePage() {
           <Input
             value={table.search}
             onChange={(event) => table.handleSearchChange(event.target.value)}
-            placeholder="Search email, message, or IP"
+            placeholder={t("admin.searchReports")}
             className="h-8 pl-9 text-sm"
           />
         </div>
@@ -84,25 +86,23 @@ export function AdminAbusePage() {
       <div className="overflow-hidden rounded-md border border-border bg-card">
         {isLoading ? (
           <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-            Loading abuse reports...
+            {t("admin.loadingReports")}
           </div>
         ) : reports.items.length === 0 ? (
           <div className="px-4 py-8 text-center">
-            <div className="text-sm font-medium text-foreground">No reports found</div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Submitted contact and abuse reports will appear here.
-            </p>
+            <div className="text-sm font-medium text-foreground">{t("admin.noReports")}</div>
+            <p className="mt-1 text-sm text-muted-foreground">{t("admin.noReportsHint")}</p>
           </div>
         ) : (
           <Table className="text-xs">
             <TableHeader>
               <TableRow>
-                <TableHead className="h-8">Email</TableHead>
-                <TableHead className="h-8">Message</TableHead>
-                <TableHead className="h-8">Status</TableHead>
+                <TableHead className="h-8">{t("common.email")}</TableHead>
+                <TableHead className="h-8">{t("common.message")}</TableHead>
+                <TableHead className="h-8">{t("common.status")}</TableHead>
                 <TableHead className="h-8">IP</TableHead>
-                <TableHead className="h-8">Created</TableHead>
-                <TableHead className="h-8 w-[96px] text-right">Actions</TableHead>
+                <TableHead className="h-8">{t("common.created")}</TableHead>
+                <TableHead className="h-8 w-[96px] text-right">{t("common.actions")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -112,7 +112,7 @@ export function AdminAbusePage() {
                     {report.email ? (
                       <span className="font-mono text-xs">{report.email}</span>
                     ) : (
-                      <span className="text-muted-foreground">Anonymous</span>
+                      <span className="text-muted-foreground">{t("common.anonymous")}</span>
                     )}
                   </TableCell>
                   <TableCell className="py-1.5">
@@ -132,7 +132,7 @@ export function AdminAbusePage() {
                     {report.ipAddress ?? "-"}
                   </TableCell>
                   <TableCell className="py-1.5 text-muted-foreground">
-                    {formatDateTime(report.createdAt)}
+                    {formatDateTime(report.createdAt, locale)}
                   </TableCell>
                   <TableCell className="py-1.5">
                     <div className="flex justify-end gap-1">
@@ -140,7 +140,7 @@ export function AdminAbusePage() {
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7"
-                        aria-label={`View abuse report ${report.id}`}
+                        aria-label={t("admin.viewReport", { id: String(report.id) })}
                         onClick={() => openReport(report)}
                       >
                         <Eye className="h-3.5 w-3.5" />
@@ -149,7 +149,7 @@ export function AdminAbusePage() {
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7"
-                        aria-label={`Delete abuse report ${report.id}`}
+                        aria-label={t("admin.deleteReport", { id: String(report.id) })}
                         onClick={() => void handleDelete(report)}
                         disabled={isDeleting}
                       >

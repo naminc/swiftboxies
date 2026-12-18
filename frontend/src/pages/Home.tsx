@@ -11,14 +11,20 @@ import { useCurrentMailbox } from "@/hooks/use-current-mailbox";
 import { useInboxMessages } from "@/hooks/use-inbox-messages";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { usePublicSettings } from "@/hooks/use-public-settings";
-import { SITE_DEFAULTS } from "@/lib/site-defaults";
+import { displaySiteText } from "@/lib/site-defaults";
+import { useLanguage } from "@/i18n/language-context";
 
 export function Home() {
+  const { t } = useLanguage();
   const { data: publicSettings } = usePublicSettings();
 
-  const siteTitle = publicSettings?.siteTitle || SITE_DEFAULTS.siteTitle;
-  const heroHeading = publicSettings?.heroHeading || SITE_DEFAULTS.heroHeading;
-  const heroSubheading = publicSettings?.heroSubheading || SITE_DEFAULTS.heroSubheading;
+  const siteTitle = displaySiteText(publicSettings?.siteTitle, "common.brandTitle", t);
+  const heroHeading = displaySiteText(publicSettings?.heroHeading, "common.heroHeading", t);
+  const heroSubheading = displaySiteText(
+    publicSettings?.heroSubheading,
+    "common.heroSubheading",
+    t,
+  );
 
   usePageTitle(siteTitle);
 
@@ -35,7 +41,7 @@ export function Home() {
     inbox.clearError();
 
     if (mb.isMailboxExpired) {
-      mb.setError("This viewing session has expired. Use Get Email or Renew to view new mail.");
+      mb.setError("inbox.expiredHelp");
       return;
     }
 
@@ -78,7 +84,7 @@ export function Home() {
         <Toolbar
           email={mb.mailboxAddress}
           disabled={isBusy || mb.isMaintenanceMode}
-          expiryLabel={inbox.isClosed ? "Session ended" : mb.expiryLabel}
+          expiryLabel={inbox.isClosed ? t("inbox.sessionEnded") : mb.expiryLabel}
           expiryTone={inbox.isClosed ? "expired" : mb.expiryTone}
           isExpired={!mb.session || mb.isMailboxExpired || inbox.isClosed}
           isRefreshing={inbox.isRefreshPending}
